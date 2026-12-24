@@ -1,0 +1,693 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T19:59:10.621Z",
+  "title": "Design System: BELTER — Karaoke that scores the singer",
+  "extensions": {
+    "colorMeta": {
+      "gel-rose": {
+        "role": "primary",
+        "displayName": "Rose Gold — R38",
+        "canonical": "#ff5f7e",
+        "tonalRamp": [
+          "#4f222c",
+          "#813343",
+          "#b3455b",
+          "#e65672",
+          "#fe6e8a",
+          "#fd8da1",
+          "#fbacb8",
+          "#facbcf"
+        ],
+        "usage": "Default gel: Midnight Radio."
+      },
+      "gel-tangerine": {
+        "role": "primary",
+        "displayName": "Tangerine — L735",
+        "canonical": "#ff8a3a",
+        "tonalRamp": [
+          "#4f2e19",
+          "#814822",
+          "#b3632c",
+          "#e67d35",
+          "#fe954d",
+          "#fdab72",
+          "#fbc197",
+          "#fad7bc"
+        ],
+        "usage": "Peach Soda Sunset."
+      },
+      "gel-sky": {
+        "role": "primary",
+        "displayName": "Blue Hour — L201",
+        "canonical": "#7fa9ff",
+        "tonalRamp": [
+          "#2b3750",
+          "#435782",
+          "#5b78b4",
+          "#7399e6",
+          "#8bb1fd",
+          "#a4c0fa",
+          "#bdd0f6",
+          "#d6e0f3"
+        ],
+        "usage": "Paper Moons."
+      },
+      "gel-lime": {
+        "role": "primary",
+        "displayName": "Acid Lime — R388",
+        "canonical": "#c8f24e",
+        "tonalRamp": [
+          "#3f4b1e",
+          "#667b2c",
+          "#8daa3a",
+          "#b4da47",
+          "#cdf25e",
+          "#d7f37f",
+          "#e1f4a0",
+          "#ebf4c1"
+        ],
+        "usage": "Static Hearts; live mic chip."
+      },
+      "gel-amber": {
+        "role": "primary",
+        "displayName": "Amber — R15",
+        "canonical": "#ffc53d",
+        "tonalRamp": [
+          "#4f3e1a",
+          "#816524",
+          "#b38b2e",
+          "#e6b238",
+          "#feca4f",
+          "#fdd474",
+          "#fbde98",
+          "#fae8bc"
+        ],
+        "usage": "Golden Hour Groove; in-tune window; paper button hover."
+      },
+      "gel-teal": {
+        "role": "primary",
+        "displayName": "Sea Glass — L164",
+        "canonical": "#2ed9c3",
+        "tonalRamp": [
+          "#14443f",
+          "#1b6f65",
+          "#23998b",
+          "#2ac4b0",
+          "#43dcc7",
+          "#6ce2d0",
+          "#96e7d9",
+          "#bfede2"
+        ],
+        "usage": "Tidal."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0b0b0c",
+        "tonalRamp": [
+          "#0a0a0c",
+          "#0a0a0c",
+          "#0b0b0c",
+          "#0b0b0c",
+          "#232323",
+          "#545352",
+          "#858380",
+          "#b6b3af"
+        ],
+        "usage": "All type and rules on gel and paper."
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell — matte theatre black",
+        "canonical": "#0b0b0c",
+        "tonalRamp": [
+          "#0a0a0c",
+          "#0a0a0c",
+          "#0b0b0c",
+          "#0b0b0c",
+          "#232323",
+          "#545352",
+          "#858380",
+          "#b6b3af"
+        ],
+        "usage": "Page ground, top bar, lane plates."
+      },
+      "shell-raised": {
+        "role": "neutral",
+        "displayName": "Shell Raised",
+        "canonical": "#101013",
+        "tonalRamp": [
+          "#0c0c0e",
+          "#0d0d0f",
+          "#0e0e11",
+          "#0f0f12",
+          "#28282a",
+          "#585757",
+          "#878684",
+          "#b7b5b1"
+        ],
+        "usage": "Control band, drawer, open-mic panel."
+      },
+      "shell-high": {
+        "role": "neutral",
+        "displayName": "Shell High",
+        "canonical": "#17171a",
+        "tonalRamp": [
+          "#0e0e10",
+          "#101013",
+          "#131316",
+          "#161619",
+          "#2e2e30",
+          "#5c5c5b",
+          "#8b8987",
+          "#b9b7b3"
+        ],
+        "usage": "Hover fills."
+      },
+      "shell-control": {
+        "role": "neutral",
+        "displayName": "Shell Control",
+        "canonical": "#1e1e22",
+        "tonalRamp": [
+          "#101012",
+          "#141417",
+          "#18181b",
+          "#1c1c20",
+          "#343437",
+          "#616061",
+          "#8e8d8b",
+          "#bbb9b5"
+        ],
+        "usage": "Toggle tracks and wells."
+      },
+      "shell-line": {
+        "role": "neutral",
+        "displayName": "Shell Hairline",
+        "canonical": "#26262b",
+        "tonalRamp": [
+          "#121215",
+          "#18181b",
+          "#1d1d21",
+          "#232328",
+          "#3c3b3f",
+          "#676667",
+          "#92908f",
+          "#bdbbb7"
+        ],
+        "usage": "Dark dividers."
+      },
+      "shell-line-strong": {
+        "role": "neutral",
+        "displayName": "Shell Hairline Strong",
+        "canonical": "#35353c",
+        "tonalRamp": [
+          "#161619",
+          "#1f1f23",
+          "#28282d",
+          "#313137",
+          "#49494e",
+          "#717073",
+          "#999898",
+          "#c1bfbc"
+        ],
+        "usage": "Control and chip borders."
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#f3eee2",
+        "tonalRamp": [
+          "#4b4a48",
+          "#7b7974",
+          "#aba8a0",
+          "#dbd7cc",
+          "#f4efe3",
+          "#f5f0e6",
+          "#f6f2e8",
+          "#f7f3eb"
+        ],
+        "usage": "Primary on-dark text; focus ring."
+      },
+      "shell-muted": {
+        "role": "neutral",
+        "displayName": "Shell Muted",
+        "canonical": "#9c978c",
+        "tonalRamp": [
+          "#333130",
+          "#514e4a",
+          "#6f6b65",
+          "#8d887f",
+          "#a5a196",
+          "#b8b4aa",
+          "#cbc7be",
+          "#dedbd3"
+        ],
+        "usage": "Secondary on-dark text."
+      },
+      "shell-muted-deep": {
+        "role": "neutral",
+        "displayName": "Shell Muted Deep",
+        "canonical": "#8f8a7f",
+        "tonalRamp": [
+          "#272625",
+          "#3d3b38",
+          "#524f4a",
+          "#67645d",
+          "#807c74",
+          "#9b9890",
+          "#b7b3ac",
+          "#d2cfc8"
+        ],
+        "usage": "Faint on-dark text."
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f3eee2",
+        "tonalRamp": [
+          "#4b4a48",
+          "#7b7974",
+          "#aba8a0",
+          "#dbd7cc",
+          "#f4efe3",
+          "#f5f0e6",
+          "#f6f2e8",
+          "#f7f3eb"
+        ],
+        "usage": "Songbook, Scorecard, Progress, import."
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "canonical": "#e9e2d0",
+        "tonalRamp": [
+          "#484643",
+          "#76736b",
+          "#a49f94",
+          "#d2ccbc",
+          "#ebe4d3",
+          "#eee8d9",
+          "#f1ecdf",
+          "#f4f0e6"
+        ],
+        "usage": "Bar and meter tracks."
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Paper Line",
+        "canonical": "#d3c9b2",
+        "tonalRamp": [
+          "#423f3a",
+          "#6c675d",
+          "#958e7f",
+          "#beb5a1",
+          "#d7ceb8",
+          "#ded7c5",
+          "#e6e0d1",
+          "#eee9dd"
+        ],
+        "usage": "Row rules and chip borders."
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "#17140f",
+        "tonalRamp": [
+          "#0e0d0d",
+          "#100f0d",
+          "#13110e",
+          "#16130f",
+          "#2e2b26",
+          "#5c5954",
+          "#8b8882",
+          "#b9b6b0"
+        ],
+        "usage": "Text and rules on paper."
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted",
+        "canonical": "#6b6250",
+        "tonalRamp": [
+          "#25231f",
+          "#39352d",
+          "#4d473b",
+          "#615949",
+          "#7a7160",
+          "#978f81",
+          "#b4aea1",
+          "#d1ccc2"
+        ],
+        "usage": "Secondary text, placeholders, line scores."
+      },
+      "ok-green": {
+        "role": "accent",
+        "displayName": "Ok Green",
+        "canonical": "#2a6b2f",
+        "tonalRamp": [
+          "#132516",
+          "#1a391d",
+          "#204d24",
+          "#27612b",
+          "#3f7943",
+          "#6a966a",
+          "#94b291",
+          "#beceb9"
+        ],
+        "usage": "Mic check live text on paper."
+      },
+      "error-red": {
+        "role": "accent",
+        "displayName": "Error Red",
+        "canonical": "#9c2f2f",
+        "tonalRamp": [
+          "#331416",
+          "#511c1d",
+          "#6f2424",
+          "#8d2b2b",
+          "#a54343",
+          "#b86c6a",
+          "#cb9591",
+          "#debeb9"
+        ],
+        "usage": "Mic check denied text on paper."
+      }
+    },
+    "typographyMeta": {
+      "stage-title": {
+        "displayName": "Stage title",
+        "purpose": "Song title drenched on the gel stage (desk)."
+      },
+      "view-title": {
+        "displayName": "View title",
+        "purpose": "Library and page-level display headings."
+      },
+      "result-title": {
+        "displayName": "Result title",
+        "purpose": "Song title at the top of the printed scorecard and progress headers."
+      },
+      "result-score": {
+        "displayName": "Result score",
+        "purpose": "The verdict score on the scorecard."
+      },
+      "live-score": {
+        "displayName": "Live score",
+        "purpose": "Running score plate during a take."
+      },
+      "lyric-now": {
+        "displayName": "Live lyric",
+        "purpose": "Current lyric line in the performance view."
+      },
+      "sheet-title": {
+        "displayName": "Sheet title",
+        "purpose": "Songbook and Scorecard sheet heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, notes, controls and taglines."
+      },
+      "control-display": {
+        "displayName": "Display control",
+        "purpose": "Solid black primary actions (Start singing, Sing this)."
+      },
+      "control-mono": {
+        "displayName": "Mono control",
+        "purpose": "Outline, quiet and paper button labels."
+      },
+      "label-mono": {
+        "displayName": "Mono label",
+        "purpose": "Signal weights, field labels, footnotes, counts."
+      },
+      "code-mono": {
+        "displayName": "Mono code",
+        "purpose": "Gel codes, stage facts, kicker lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-resting",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.32) inset, 0 22px 44px -26px rgba(0, 0, 0, 0.9)",
+        "purpose": "Songbook, Scorecard and Progress sheets."
+      },
+      {
+        "name": "stage-frame",
+        "value": "0 30px 60px -40px rgba(0, 0, 0, 1)",
+        "purpose": "Stage column frame on the desk."
+      },
+      {
+        "name": "result-sheet",
+        "value": "0 30px 60px -20px rgba(0, 0, 0, 0.85)",
+        "purpose": "Scorecard sheet over the result backdrop."
+      },
+      {
+        "name": "lane-live",
+        "value": "0 20px 44px -30px rgba(0, 0, 0, 0.95)",
+        "purpose": "Live pitch-lane plate on gel."
+      },
+      {
+        "name": "lane-mini",
+        "value": "0 10px 22px -16px rgba(0, 0, 0, 0.9)",
+        "purpose": "Scorecard mini pitch-lane plate on paper."
+      },
+      {
+        "name": "drawer",
+        "value": "-30px 0 60px -30px #000",
+        "purpose": "Settings drawer."
+      },
+      {
+        "name": "start-button",
+        "value": "0 8px 18px -10px rgba(11, 11, 12, 0.8)",
+        "purpose": "Start singing button; hover 0 12px 24px -12px rgba(11, 11, 12, 0.9)."
+      },
+      {
+        "name": "gel-tab-selected",
+        "value": "0 -8px 16px -10px rgba(0, 0, 0, 0.8)",
+        "purpose": "Lifted selected gel tab."
+      },
+      {
+        "name": "toast",
+        "value": "0 18px 34px -16px rgba(0, 0, 0, 0.8)",
+        "purpose": "Bottom-centre toast."
+      },
+      {
+        "name": "stamp",
+        "value": "0 2px 0 rgba(23, 20, 15, 0.25)",
+        "purpose": "Rotated gel grade stamp."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default arrival: sheets, drawer, tab lift, bar fills, stamp."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Reserved for exits."
+      },
+      {
+        "name": "stamp-down",
+        "value": "stampDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "purpose": "Grade stamp lands rotated from -9deg scale 1.6 to -2.4deg scale 1."
+      },
+      {
+        "name": "sheet-in",
+        "value": "sheetIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Result sheet rises 26px and fades in."
+      },
+      {
+        "name": "gel-tab-lift",
+        "value": "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Selected gel tab lifts 7px."
+      },
+      {
+        "name": "bar-fill",
+        "value": "width 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Signal bars fill on the scorecard."
+      },
+      {
+        "name": "drawer-in",
+        "value": "drawerIn 0.32s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Drawer slides in 24px from the right."
+      },
+      {
+        "name": "toast-in",
+        "value": "toastIn 0.28s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Toast rises 10px."
+      },
+      {
+        "name": "count-pulse",
+        "value": "countPulse 0.95s cubic-bezier(0.16, 1, 0.3, 1) infinite",
+        "purpose": "Giant count-in numeral pulses."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms !important",
+        "purpose": "All animation and transition collapsed; tab lift and stamp rotation removed; count-in static."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px"
+      },
+      {
+        "name": "desk-tight",
+        "value": "1360px"
+      },
+      {
+        "name": "desk-fold",
+        "value": "1180px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "topbar-two-row",
+        "value": "720px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button — Start singing",
+      "kind": "button",
+      "refersTo": "button-start",
+      "description": "Black solid button with gel text on a gel field; the one live action on the desk.",
+      "html": "<button class=\"ds-btn-start\"><span class=\"ds-dot\" aria-hidden=\"true\"></span>Start singing</button>",
+      "css": ".ds-btn-start { display:inline-flex; align-items:center; gap:9px; padding:13px 22px 12px; background:var(--ink,#0b0b0c); color:var(--gel,#ff5f7e); font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:800; font-size:15px; letter-spacing:0.005em; text-transform:uppercase; border:0; border-radius:2px; cursor:pointer; box-shadow:0 8px 18px -10px rgba(11,11,12,0.8); transition:transform .18s cubic-bezier(0.16,1,0.3,1), box-shadow .18s ease; }\n.ds-btn-start:hover { transform:translateY(-1px); box-shadow:0 12px 24px -12px rgba(11,11,12,0.9); }\n.ds-btn-start:active { transform:translateY(0); }\n.ds-btn-start:focus-visible { outline:2px solid #f3eee2; outline-offset:2px; box-shadow:0 0 0 4px rgba(11,11,12,0.9); }\n.ds-btn-start[disabled] { opacity:0.5; cursor:not-allowed; transform:none; }\n.ds-dot { width:9px; height:9px; border-radius:50%; background:var(--gel,#ff5f7e); box-shadow:0 0 0 3px rgba(11,11,12,0.18); }"
+    },
+    {
+      "name": "Quiet Outline Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Mono uppercase ink outline button for secondary actions on a gel field.",
+      "html": "<button class=\"ds-btn-quiet\">Listen through</button>",
+      "css": ".ds-btn-quiet { display:inline-flex; align-items:center; gap:7px; padding:11px 14px 10px; border:1.5px solid rgba(11,11,12,0.55); border-radius:2px; background:transparent; color:#0b0b0c; font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .16s ease, border-color .16s ease; }\n.ds-btn-quiet:hover { background:rgba(11,11,12,0.1); border-color:#0b0b0c; }\n.ds-btn-quiet:active { background:rgba(11,11,12,0.18); }\n.ds-btn-quiet:focus-visible { outline:2px solid #f3eee2; outline-offset:2px; }\n.ds-btn-quiet[disabled] { opacity:0.5; cursor:not-allowed; }"
+    },
+    {
+      "name": "Paper Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Ink outline mono button on paper that inverts to an ink fill on hover.",
+      "html": "<button class=\"ds-btn-line\">Open scorecard</button>",
+      "css": ".ds-btn-line { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 13px 8px; border:1.5px solid #17140f; border-radius:2px; background:transparent; color:#17140f; font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .16s ease, color .16s ease; }\n.ds-btn-line:hover { background:#17140f; color:#f3eee2; }\n.ds-btn-line:active { background:#0b0b0c; color:#f3eee2; }\n.ds-btn-line:focus-visible { outline:2px solid #f3eee2; outline-offset:2px; box-shadow:0 0 0 4px rgba(11,11,12,0.9); }"
+    },
+    {
+      "name": "Gel Tab — Gel Strip",
+      "kind": "chip",
+      "refersTo": "gel-tab",
+      "description": "Six-tab lighting gel swatch strip; the selected tab lifts 7px and drops its dim filter.",
+      "html": "<div class=\"ds-gelstrip\" role=\"tablist\" aria-label=\"Gel strip\">\n  <button class=\"ds-gel-tab\" role=\"tab\" aria-selected=\"true\" style=\"--tab-gel:#ff5f7e\"><span class=\"ds-gel-code\">R38</span><span class=\"ds-gel-name\">Rose Gold</span></button>\n  <button class=\"ds-gel-tab\" role=\"tab\" aria-selected=\"false\" style=\"--tab-gel:#ff8a3a\"><span class=\"ds-gel-code\">L735</span><span class=\"ds-gel-name\">Tangerine</span></button>\n  <button class=\"ds-gel-tab\" role=\"tab\" aria-selected=\"false\" style=\"--tab-gel:#7fa9ff\"><span class=\"ds-gel-code\">L201</span><span class=\"ds-gel-name\">Blue Hour</span></button>\n</div>",
+      "css": ".ds-gelstrip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; align-items:end; padding:14px 14px 8px; background:#0b0b0c; border-radius:3px; }\n.ds-gel-tab { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:14px; min-height:66px; padding:9px 8px 8px; background:var(--tab-gel,#ff5f7e); color:#0b0b0c; text-align:left; border:0; border-radius:2px 2px 0 0; clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%); filter:saturate(0.9) brightness(0.86); transform:translateY(0); cursor:pointer; transition:filter .22s ease, transform .3s cubic-bezier(0.16,1,0.3,1); }\n.ds-gel-tab:hover { filter:saturate(1) brightness(0.96); }\n.ds-gel-tab[aria-selected=\"true\"] { filter:none; transform:translateY(-7px); box-shadow:0 -8px 16px -10px rgba(0,0,0,0.8); }\n.ds-gel-tab:focus-visible { outline:2px solid #f3eee2; outline-offset:3px; }\n.ds-gel-code { font-family:\"Fragment Mono\",Consolas,monospace; font-size:8px; letter-spacing:0.08em; color:rgba(11,11,12,0.7); }\n.ds-gel-tab[aria-selected=\"true\"] .ds-gel-code { color:rgba(11,11,12,0.86); }\n.ds-gel-name { font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; font-weight:700; font-size:11px; line-height:1.05; letter-spacing:-0.005em; }\n@media (prefers-reduced-motion: reduce) { .ds-gel-tab { transition:none; } .ds-gel-tab[aria-selected=\"true\"] { transform:none; } }"
+    },
+    {
+      "name": "Paper Sheet",
+      "kind": "card",
+      "refersTo": "sheet-paper",
+      "description": "Warm paper substrate with grain, a 19px ticket corner cut and a ruled head; hosts Songbook, Scorecard and Progress content.",
+      "html": "<section class=\"ds-sheet\">\n  <div class=\"ds-sheet-head\"><h2 class=\"ds-sheet-title\">The songbook</h2><span class=\"ds-sheet-meta\">6 tracks</span></div>\n  <p class=\"ds-sheet-body\">Six originals. Pick a gel, check the mic, take the stage.</p>\n</section>",
+      "css": ".ds-sheet { position:relative; padding:18px 18px 14px; color:#17140f; background-color:#f3eee2; background-image:repeating-linear-gradient(90deg,rgba(23,20,15,0.016) 0 1px,transparent 1px 4px); border-radius:3px; box-shadow:0 1px 0 rgba(255,255,255,0.32) inset, 0 22px 44px -26px rgba(0,0,0,0.9); overflow:hidden; font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; }\n.ds-sheet::before { content:\"\"; position:absolute; inset:0; pointer-events:none; opacity:0.4; background-image:radial-gradient(rgba(23,20,15,0.09) 0.5px,transparent 0.6px); background-size:3px 3px; mix-blend-mode:multiply; }\n.ds-sheet::after { content:\"\"; position:absolute; top:0; right:0; width:0; height:0; border-top:19px solid #0b0b0c; border-left:19px solid transparent; }\n.ds-sheet > * { position:relative; z-index:1; }\n.ds-sheet-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding-bottom:11px; margin-bottom:12px; border-bottom:1.5px solid #17140f; }\n.ds-sheet-title { margin:0; font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:800; font-size:19px; line-height:1; letter-spacing:-0.015em; text-transform:uppercase; }\n.ds-sheet-meta { font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#6b6250; }\n.ds-sheet-body { margin:0; font-size:12.5px; line-height:1.45; color:#6b6250; }"
+    },
+    {
+      "name": "Grade Stamp",
+      "kind": "card",
+      "refersTo": "grade-stamp",
+      "description": "Rotated rubber stamp carrying the letter grade on the scorecard; lands with the stampDown motion.",
+      "html": "<div class=\"ds-stamp\"><span class=\"ds-stamp-top\">Belter grade</span><span class=\"ds-stamp-grade\">A</span><span class=\"ds-stamp-label\">Headliner</span></div>",
+      "css": ".ds-stamp { display:inline-grid; grid-template-columns:auto auto; grid-template-areas:\"top top\" \"grade label\"; align-items:center; gap:0 12px; padding:12px 18px 12px 14px; background:var(--gel,#ff5f7e); color:#0b0b0c; border:2.5px solid #17140f; border-radius:3px; transform:rotate(-2.4deg); box-shadow:0 2px 0 rgba(23,20,15,0.25); animation:dsStampDown .55s cubic-bezier(0.16,1,0.3,1) both; }\n@keyframes dsStampDown { 0% { transform:rotate(-9deg) scale(1.6); opacity:0; } 60% { transform:rotate(-1.4deg) scale(0.97); opacity:1; } 100% { transform:rotate(-2.4deg) scale(1); } }\n.ds-stamp-top { grid-area:top; font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(11,11,12,0.7); margin-bottom:1px; }\n.ds-stamp-grade { grid-area:grade; font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:900; font-size:74px; line-height:0.76; letter-spacing:-0.05em; }\n.ds-stamp-label { grid-area:label; font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; font-weight:800; font-size:14px; line-height:1.05; max-width:90px; }\n@media (prefers-reduced-motion: reduce) { .ds-stamp { animation:none; transform:none; } }"
+    },
+    {
+      "name": "Signal Bar",
+      "kind": "custom",
+      "description": "Weighted scoring signal row: name, mono weight, Anybody value and a paper-deep track filled in gel.",
+      "html": "<div class=\"ds-signal\"><div class=\"ds-signal-head\"><span class=\"ds-signal-name\">Pitch</span><span class=\"ds-signal-weight\">45%</span><span class=\"ds-signal-val\">86.4</span></div><div class=\"ds-signal-bar\"><i style=\"width:86%\"></i></div></div>",
+      "css": ".ds-signal { padding:9px 0 10px; border-bottom:1px solid #d3c9b2; border-top:1px solid #d3c9b2; font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; color:#17140f; }\n.ds-signal-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }\n.ds-signal-name { font-size:12.5px; font-weight:700; }\n.ds-signal-weight { font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.06em; color:#6b6250; }\n.ds-signal-val { min-width:42px; text-align:right; font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:800; font-size:15px; font-variant-numeric:tabular-nums; }\n.ds-signal-bar { position:relative; height:6px; margin:5px 0 4px; background:#e9e2d0; box-shadow:inset 0 0 0 1px rgba(23,20,15,0.14); overflow:hidden; }\n.ds-signal-bar i { position:absolute; inset:0 auto 0 0; background:var(--gel,#ff5f7e); transition:width .8s cubic-bezier(0.16,1,0.3,1); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "description": "Songbook search input on paper with an ink focus state.",
+      "html": "<label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/></svg><input type=\"search\" placeholder=\"Search title, artist, mood\" aria-label=\"Search songs\"></label>",
+      "css": ".ds-search { display:flex; align-items:center; gap:8px; padding:9px 10px 8px; border:1px solid #d3c9b2; border-radius:2px; background:rgba(255,255,255,0.22); color:#6b6250; transition:border-color .16s ease, background .16s ease; }\n.ds-search:focus-within { border-color:#17140f; background:#fbf7ec; }\n.ds-search input { flex:1 1 auto; min-width:0; border:0; background:none; outline:none; font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; font-size:13px; font-weight:500; color:#17140f; }\n.ds-search input::placeholder { color:#6b6250; opacity:1; }"
+    },
+    {
+      "name": "Top Bar Tabs",
+      "kind": "nav",
+      "description": "SING / SONGS / PROGRESS tabs on the black top bar; active tab becomes a paper ticket with a gel dot.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Views\"><button class=\"ds-tab\" aria-current=\"page\">Sing</button><button class=\"ds-tab\">Songs</button><button class=\"ds-tab\">Progress</button></nav>",
+      "css": ".ds-tabs { display:flex; align-items:stretch; gap:3px; background:#0b0b0c; padding:10px 14px 0; border-bottom:1px solid #26262b; }\n.ds-tab { position:relative; padding:9px 20px 8px; margin-bottom:-1px; border:0; border-radius:3px 3px 0 0; background:transparent; color:#9c978c; font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; cursor:pointer; transition:color .16s ease, background .16s ease; }\n.ds-tab:hover { color:#f3eee2; background:#17171a; }\n.ds-tab[aria-current=\"page\"] { background:#f3eee2; color:#0b0b0c; clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%); }\n.ds-tab[aria-current=\"page\"]::after { content:\"\"; position:absolute; top:6px; right:6px; width:4px; height:4px; border-radius:50%; background:var(--gel,#ff5f7e); }\n.ds-tab:focus-visible { outline:2px solid #f3eee2; outline-offset:-2px; }"
+    },
+    {
+      "name": "Stage Field",
+      "kind": "custom",
+      "description": "Gel-drenched swatch field holding the giant song title, facts ledger and two actions.",
+      "html": "<section class=\"ds-stage\" style=\"--gel:#ff5f7e\"><div class=\"ds-stage-head\"><span>Gel 01 · R38 Rose Gold</span><span>Not yet sung</span></div><div class=\"ds-stage-ghost\" aria-hidden=\"true\">R38</div><div class=\"ds-stage-body\"><p class=\"ds-stage-genre\">Synth Pop · 112 bpm · A minor</p><h2 class=\"ds-stage-title\">Midnight Radio</h2><p class=\"ds-stage-artist\">Belter Originals</p><div class=\"ds-stage-facts\"><div><span>Tempo</span><strong>112 bpm</strong></div><div><span>Key</span><strong>A minor</strong></div><div><span>Length</span><strong>1:34</strong></div></div></div></section>",
+      "css": ".ds-stage { position:relative; padding:18px 22px 22px; background-color:var(--gel,#ff5f7e); background-image:linear-gradient(225deg,#0b0b0c 0 18px,transparent 18px); color:#0b0b0c; border-radius:3px; overflow:hidden; isolation:isolate; font-family:\"Hanken Grotesk\",\"Segoe UI\",sans-serif; }\n.ds-stage::before { content:\"\"; position:absolute; inset:0; z-index:-1; background:radial-gradient(120% 90% at 82% -10%,rgba(255,255,255,0.4) 0%,rgba(255,255,255,0) 55%),radial-gradient(90% 80% at 0% 110%,rgba(11,11,12,0.16) 0%,rgba(11,11,12,0) 60%); mix-blend-mode:soft-light; }\n.ds-stage::after { content:\"\"; position:absolute; inset:0; z-index:-1; opacity:0.22; background-image:radial-gradient(rgba(11,11,12,0.5) 0.4px,transparent 0.5px); background-size:3px 3px; }\n.ds-stage-head { display:flex; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1.5px solid rgba(11,11,12,0.55); font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; }\n.ds-stage-ghost { position:absolute; top:54px; left:18px; z-index:-1; font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:900; font-size:clamp(5.4rem,9.6vw,9.4rem); line-height:0.78; letter-spacing:-0.055em; color:rgba(11,11,12,0.09); pointer-events:none; }\n.ds-stage-body { padding-top:96px; }\n.ds-stage-genre { margin:0 0 8px; font-family:\"Fragment Mono\",Consolas,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(11,11,12,0.82); }\n.ds-stage-title { margin:0; font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:900; font-size:clamp(2.35rem,5vw,4rem); line-height:0.86; letter-spacing:-0.035em; text-transform:uppercase; max-width:12ch; }\n.ds-stage-artist { margin:8px 0 0; font-size:14px; font-weight:700; }\n.ds-stage-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:16px; border-top:1.5px solid rgba(11,11,12,0.55); border-bottom:1.5px solid rgba(11,11,12,0.55); }\n.ds-stage-facts > div { display:flex; flex-direction:column; gap:2px; padding:9px 10px 8px 0; }\n.ds-stage-facts > div + div { padding-left:12px; border-left:1px solid rgba(11,11,12,0.28); }\n.ds-stage-facts span { font-family:\"Fragment Mono\",Consolas,monospace; font-size:8px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(11,11,12,0.72); }\n.ds-stage-facts strong { font-family:\"Anybody\",\"Arial Narrow\",sans-serif; font-weight:800; font-size:15px; line-height:1.1; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gel Book Opened Into a Working Desk",
+    "overview": "BELTER is a stage-lighting gel swatch book that has been opened flat and put to work. The room is matte theatre black. The tools you handle — the Songbook, the Scorecard, the Progress sheet, the import dialog — are warm, grainy paper stock with ruled ink lines and a ticket corner cut. And the stage is a single saturated lighting gel, drenched across the whole centre column, wearing ink-black type like a swatch held up to the light.\n\nSix gels are the six songs: R38 Rose Gold, L735 Tangerine, L201 Blue Hour, R388 Acid Lime, R15 Amber, L164 Sea Glass. The gel is never mood decoration; it is the song's identity, and it follows the song everywhere — Gel Strip tab, stage, library card, live take, scorecard stamp, ledger chip. The one vivid signature object is the six-tab Gel Strip, which lifts the selected tab out of the row like a physical swatch pulled forward.\n\nIn performance the shell drops away and the gel fills the viewport: giant ink lyric cues, a black pitch lane plotting the expected melody against the singer's actual voice, and a running score. The take ends on a printed Scorecard in warm paper, with a rubber-stamped grade, four weighted signal bars and a line-by-line grid. Type is theatrical and editorial: Anybody at 800–900 for titles, scores, lyrics and primary actions; Hanken Grotesk for prose and controls; Fragment Mono only for gel codes, measurements, counts and state. It refuses the purple-neon nightclub cliché and the gray streaming-audio dashboard in equal measure.",
+    "keyCharacteristics": [
+      "Matte theatre-black room (#0b0b0c) with warm paper sheets (#f3eee2) as the only two materials.",
+      "Six named lighting gels, each with a real gel code and hex, painting entire fields in ink-black type.",
+      "Anybody 800–900 for display, scores, lyrics and solid actions; Hanken Grotesk for prose; Fragment Mono for codes and measurements.",
+      "One cut corner on every ticket-like artefact (8–19px 45° snips); otherwise near-square 2–4px geometry.",
+      "Paper grain, gel soft-light bloom, ruled 1.5px ink lines and hard ink rules organizing content like printed forms — no nested cards.",
+      "One authored motion moment per state: the grade stamp coming down, the Scorecard sliding up, the selected gel tab lifting."
+    ],
+    "rules": [
+      {
+        "name": "The One Gel Rule",
+        "body": "A surface shows exactly one gel — the queued song's — and every accent in that view (focus dot, signal bar, lane, stamp, chip, meter fill) reads it from `--gel` rather than naming a gel color directly.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink On Gel Rule",
+        "body": "Type and rules on a gel field are always ink-black at 0.55–0.9 alpha, never white and never paper; gel takes no gradients beyond the soft-light bloom and grain.",
+        "section": "colors"
+      },
+      {
+        "name": "The Score Is Display Rule",
+        "body": "Every score, grade, clock, stat and numeral is set in Anybody 800–900 with tabular figures; no score is ever set in body or mono type, and no label is ever set in Anybody.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Index Rule",
+        "body": "Fragment Mono appears only on gel codes, measurements, counts, state chips, outline button labels and footnotes; sentences are always Hanken Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper On Black Rule",
+        "body": "Only paper sheets, lane plates, the drawer, the toast and the stamp cast shadows; controls inside a sheet stay flat and separate with borders and hairlines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do paint the queued song's gel onto `--gel` at the root and read every accent from it; keep exactly one gel per surface.",
+      "Do keep ink-black type and ink rules on gel fields, and warm paper for every keepable artefact (Songbook, Scorecard, Progress, import).",
+      "Do cut one top corner on ticket-like artefacts (19px sheets, 18px library cards, 9px gel tabs, 8px active tabs) and keep everything else at 2–4px radius.",
+      "Do set scores, grades, clocks and stats in Anybody 800–900 with `font-variant-numeric: tabular-nums`, and labels in Fragment Mono 400 uppercase.",
+      "Do organize paper with 1.5px ink rules, 1px `paper-line` rows and tonal `paper-deep` tracks rather than nested cards.",
+      "Do show the singer's evidence: expected gel melody and chalk voice share the black pitch lane, and the Scorecard prints line-by-line scores.",
+      "Do obey the scoring truth on the sheet: open-mic and listen-through takes show `No grade` / `Not a take`, never an invented score.",
+      "Do honour `prefers-reduced-motion` by dropping the gel-tab lift, stamp rotation and count-in pulse, and keep focus rings chalk-on-ink with a 4px dark halo."
+    ],
+    "donts": [
+      "Don't introduce a third material, a dark-mode paper swap, or a purple/magenta nightclub palette.",
+      "Don't put the performance view on a black nightclub field; it stays a bright gel sheet with ink lyrics and a black lane plate.",
+      "Don't set white text on gels, gradient-fill text, or glass/neon effects beyond the 2px scrim blur.",
+      "Don't stack boxed cards inside the paper sheets; use ledger columns, ruled rows and tonal tracks.",
+      "Don't use Fragment Mono for prose or Anybody for micro-labels; don't set numerals without tabular figures.",
+      "Don't add hard offset shadows, bevels or embossed metal to dark controls; shadows belong to paper, lane plates, the drawer, the toast and the stamp.",
+      "Don't let synthetic demo takes, listen-through sessions, partial takes or open-mic imports write personal bests or claim a grade they did not earn."
+    ]
+  }
+}

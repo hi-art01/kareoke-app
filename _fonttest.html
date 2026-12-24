@@ -1,0 +1,29 @@
+﻿<!doctype html><html><head><style>
+@font-face{font-family:AnybodyX;src:url(assets/fonts/anybody-latin.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:HankenX;src:url(assets/fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:FragX;src:url(assets/fonts/fragment-mono-400-latin.woff2) format("woff2");font-display:block}
+body{margin:0;background:#111;color:#eee}
+span{display:inline-block;white-space:nowrap}
+</style></head><body>
+<div id=out></div>
+<div id=probe style="position:absolute;left:-9999px">
+<span style="font-family:AnybodyX;font-weight:100;font-size:48px">Midnight Radio</span>
+<span style="font-family:AnybodyX;font-weight:800;font-size:48px">Midnight Radio</span>
+<span style="font-family:HankenX;font-weight:400;font-size:48px">Midnight Radio</span>
+<span style="font-family:HankenX;font-weight:700;font-size:48px">Midnight Radio</span>
+<span style="font-family:FragX;font-size:48px">Midnight Radio</span>
+</div>
+<script>
+(async()=>{
+ await document.fonts.load('800 48px AnybodyX');
+ await document.fonts.load('100 48px AnybodyX');
+ await document.fonts.load('400 48px HankenX');
+ await document.fonts.load('700 48px HankenX');
+ await document.fonts.load('48px FragX');
+ await document.fonts.ready;
+ const spans=[...document.querySelectorAll('#probe span')];
+ const res=spans.map(s=>getComputedStyle(s).fontFamily+':'+getComputedStyle(s).fontWeight+'='+Math.round(s.getBoundingClientRect().width*100)/100);
+ const loaded=['800 48px AnybodyX','100 48px AnybodyX','400 48px HankenX','700 48px HankenX','48px FragX'].map(f=>document.fonts.check(f));
+ document.getElementById('out').textContent='RESULT '+res.join(' | ')+' CHECK '+loaded.join(',');
+})();
+</script></body></html>

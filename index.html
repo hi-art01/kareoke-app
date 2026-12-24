@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Belter — Karaoke that scores the singer</title>
+  <meta name="description" content="Belter is a karaoke desk that scores your singing: original songs with synthesized backing, synced lyrics, a live pitch lane and a printed scorecard. Everything runs on your device.">
+  <meta name="theme-color" content="#0B0B0C">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/belter.css">
+</head>
+<body>
+  <a class="skip-link" href="#desk">Skip to the desk</a>
+
+  <div class="app" id="app" data-view="sing">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#sing" data-nav="sing" aria-label="Belter, back to the sing desk">
+        <svg class="brand-fan" viewBox="0 0 48 46" width="46" height="44" aria-hidden="true">
+          <g transform="translate(24 42)">
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#7FA9FF" transform="rotate(-58)"/>
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#FF8A3A" transform="rotate(58)"/>
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#2ED9C3" transform="rotate(-36)"/>
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#FF5F7E" transform="rotate(36)"/>
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#C8F24E" transform="rotate(-14)"/>
+            <rect x="-3.6" y="-38" width="7.2" height="38" rx="1.6" fill="#FFC53D" transform="rotate(14)"/>
+            <circle cx="0" cy="-4" r="3.2" fill="#0B0B0C"/>
+            <circle cx="0" cy="-4" r="1.2" fill="#F3EEE2"/>
+          </g>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Belter</span>
+          <span class="brand-sub">Karaoke that scores the singer</span>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab" type="button" data-nav="sing" aria-current="page">Sing</button>
+        <button class="tab" type="button" data-nav="songs">Songs</button>
+        <button class="tab" type="button" data-nav="progress">Progress</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="badge-local" title="Your voice, scores and settings never leave this browser.">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          On device
+        </span>
+        <button class="mic-chip" type="button" id="micChip" data-state="off" aria-pressed="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.6" y="1.8" width="4.8" height="7.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span id="micChipLabel">Mic off</span>
+        </button>
+        <button class="icon-btn" type="button" id="settingsBtn" aria-label="Room settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2.5 5.5h15M2.5 10h15M2.5 14.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="5.5" r="2.1" fill="#0B0B0C" stroke="currentColor" stroke-width="1.6"/><circle cx="13.2" cy="10" r="2.1" fill="#0B0B0C" stroke="currentColor" stroke-width="1.6"/><circle cx="6.2" cy="14.5" r="2.1" fill="#0B0B0C" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ SING DESK ============ -->
+      <section class="view desk" id="desk" data-view="sing" aria-label="Sing desk">
+        <!-- Songbook -->
+        <aside class="sheet songbook" aria-label="Songbook">
+          <header class="sheet-head">
+            <h2 class="sheet-title">Songbook</h2>
+            <span class="mono sheet-meta" id="songCount">6 tracks</span>
+          </header>
+          <label class="search">
+            <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m11.8 11.8 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span class="sr-only">Search the songbook</span>
+            <input type="search" id="songSearch" placeholder="Search title, artist, mood" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="chips" id="songChips" role="group" aria-label="Filter the songbook by category"></div>
+          <ol class="song-list" id="songList" aria-label="Songs"></ol>
+          <p class="song-empty" id="songEmpty" hidden>No track matches that search. Clear the search or pick another filter.</p>
+          <div class="book-note">
+            <span class="mono">House tip</span>
+            <p>Once you know the melody, pull the guide down to 0%. The mic hears you, not the guide.</p>
+          </div>
+          <footer class="sheet-foot mono">6 originals · all synthesized</footer>
+        </aside>
+
+        <!-- Stage -->
+        <section class="stage-wrap" aria-label="Stage">
+          <div class="stage" id="stage" data-gel="rose">
+            <div class="stage-head">
+              <span class="mono stage-code" id="stageCode">Gel 01 · R38 Rose Gold</span>
+              <span class="mono stage-best" id="stageBest">Not yet sung</span>
+            </div>
+            <span class="stage-ghost" id="stageGhost" aria-hidden="true">R38</span>
+            <div class="stage-body">
+              <p class="mono stage-genre" id="stageGenre">Synth Pop · 112 bpm · A minor</p>
+              <h1 class="stage-title" id="stageTitle">Midnight Radio</h1>
+              <p class="stage-artist" id="stageArtist">Nova Vale</p>
+              <p class="stage-tagline" id="stageTagline">Windows down, city lights, chorus up.</p>
+            </div>
+            <div class="stage-facts" role="list" aria-label="Track facts">
+              <div role="listitem"><span class="mono">Length</span><strong id="factLength">1:34</strong></div>
+              <div role="listitem"><span class="mono">Level</span><strong id="factLevel">Easy</strong></div>
+              <div role="listitem"><span class="mono">Key</span><strong id="factKey">A minor</strong></div>
+              <div role="listitem"><span class="mono">Notes</span><strong id="factNotes">266</strong></div>
+            </div>
+            <div class="stage-actions">
+              <button class="btn-start" type="button" id="startBtn">
+                <span class="btn-start-dot" aria-hidden="true"></span>
+                Start singing
+              </button>
+              <button class="btn-quiet" type="button" id="listenBtn" title="Play the track with guide vocals and lyrics, without scoring">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.6 12.8 8l-8.3 5.4z" fill="currentColor"/></svg>
+                Listen through
+              </button>
+            </div>
+          </div>
+
+          <div class="control-band" aria-label="Track settings">
+            <div class="ctl ctl-singer">
+              <span class="mono ctl-label" id="singerLabel">Singing</span>
+              <select class="picker" id="singerSelect" aria-labelledby="singerLabel"></select>
+              <input class="picker" type="text" id="singerNew" maxlength="24" autocomplete="off" placeholder="Name, then Enter" aria-label="New singer's name" hidden>
+            </div>
+
+            <div class="ctl ctl-key">
+              <span class="mono ctl-label" id="keyLabelText">Key</span>
+              <div class="stepper" role="group" aria-labelledby="keyLabelText">
+                <button type="button" class="step-btn" id="keyDown" aria-label="Transpose down one semitone">
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <output class="key-read" id="keyRead" for="keyDown keyUp" aria-live="polite">A minor</output>
+                <button type="button" class="step-btn" id="keyUp" aria-label="Transpose up one semitone">
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6h7M6 2.5v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <span class="mono ctl-hint" id="keyRange">A3–A4</span>
+            </div>
+
+            <label class="ctl ctl-guide">
+              <span class="mono ctl-label">Guide melody <output id="guideOut">30%</output></span>
+              <input type="range" id="guideRange" min="0" max="100" step="5" value="30">
+            </label>
+
+            <label class="ctl ctl-rec switch">
+              <input type="checkbox" id="recToggle">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="mono ctl-label">Record take</span>
+            </label>
+          </div>
+
+          <div class="gelstrip-wrap">
+            <div class="gelstrip" id="gelStrip" role="tablist" aria-label="Gel strip — pick a track by its gel"></div>
+            <p class="mono strip-caption" id="stripCaption">01 / 06 · R38 Rose Gold · Midnight Radio</p>
+          </div>
+        </section>
+
+        <!-- Scorecard column -->
+        <aside class="sheet scorecard-col" aria-label="Scorecard">
+          <header class="sheet-head">
+            <h2 class="sheet-title">Scorecard</h2>
+            <span class="mono sheet-meta" id="cardState">No take yet</span>
+          </header>
+
+          <div class="lane-mini">
+            <canvas id="miniLane" aria-label="Pitch lane preview of the queued melody"></canvas>
+            <p class="mono lane-mini-cap" id="miniLaneCap">Queued melody · 36 lines</p>
+          </div>
+
+          <h3 class="mono sub">Four weighted signals</h3>
+          <ul class="signals" id="signals">
+            <li class="signal" data-signal="pitch">
+              <span class="sig-name">Pitch</span>
+              <span class="mono sig-weight">45%</span>
+              <span class="sig-track"><i id="sigPitchBar"></i></span>
+              <span class="sig-val" id="sigPitchVal">—</span>
+            </li>
+            <li class="signal" data-signal="timing">
+              <span class="sig-name">Timing</span>
+              <span class="mono sig-weight">20%</span>
+              <span class="sig-track"><i id="sigTimingBar"></i></span>
+              <span class="sig-val" id="sigTimingVal">—</span>
+            </li>
+            <li class="signal" data-signal="control">
+              <span class="sig-name">Control</span>
+              <span class="mono sig-weight">20%</span>
+              <span class="sig-track"><i id="sigControlBar"></i></span>
+              <span class="sig-val" id="sigControlVal">—</span>
+            </li>
+            <li class="signal" data-signal="presence">
+              <span class="sig-name">Presence</span>
+              <span class="mono sig-weight">15%</span>
+              <span class="sig-track"><i id="sigPresenceBar"></i></span>
+              <span class="sig-val" id="sigPresenceVal">—</span>
+            </li>
+          </ul>
+          <p class="signal-note">Pitch is how close your note lands, timing is whether you start and hold it, control is how steady it stays, presence is how much of the line you actually sing.</p>
+
+          <div class="mic-check">
+            <div class="mic-head">
+              <h3 class="mono sub">Mic check</h3>
+              <span class="mono mic-state" id="micState">Off</span>
+            </div>
+            <div class="mic-meter" id="micMeter" role="img" aria-label="Microphone level meter"><i id="micLevel"></i><b class="mic-target" aria-hidden="true"></b></div>
+            <p class="mic-note" id="micNote">Press Check mic and sing “ah”.</p>
+            <button class="btn-line" type="button" id="micBtn" aria-pressed="false">Check mic</button>
+          </div>
+
+          <div class="last-take" id="lastTake">
+            <h3 class="mono sub">Last take</h3>
+            <p class="last-empty" id="lastEmpty">Nothing on the card yet. Your grade, signal bars and personal best print here after a take.</p>
+            <div class="last-body" id="lastBody" hidden>
+              <div class="last-score-row">
+                <strong class="last-score" id="lastScore">—</strong>
+                <span class="grade-chip" id="lastGrade">A</span>
+                <span class="last-grade-label" id="lastLabel">Headliner</span>
+              </div>
+              <p class="last-singer" id="lastSinger">Singer</p>
+              <p class="last-song" id="lastSong">Midnight Radio</p>
+              <p class="mono last-best" id="lastBest">Personal best</p>
+              <button class="btn-line btn-line-dark" type="button" id="openResultBtn">Open scorecard</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ============ SONGS LIBRARY ============ -->
+      <section class="view library" id="library" data-view="songs" aria-label="Songs" hidden>
+        <header class="view-head">
+          <div class="view-head-text">
+            <p class="mono view-kicker">The songbook</p>
+            <h1 class="view-title">Six gels. Six originals.</h1>
+            <p class="view-lede">Every track was written for Belter: a guide melody to follow, a synthesized backing that runs on your machine, and a pitch lane that shows exactly where your voice lands.</p>
+          </div>
+          <div class="chips chips-dark" id="libChips" role="group" aria-label="Filter songs by category"></div>
+        </header>
+        <div class="lib-grid" id="libGrid"></div>
+
+        <section class="openmic" aria-label="Open mic imports">
+          <div class="openmic-text">
+            <p class="mono view-kicker">Open mic</p>
+            <h2 class="openmic-title">Bring your own lyrics</h2>
+            <p>Import the words to any song you already know, add a backing track if you have one, and Belter will cue the lines on the stage and monitor your voice — presence, steadiness, longest hold and range. Imports stay unscored because there is no reference melody to measure against. That is the honest deal.</p>
+            <button class="btn-paper" type="button" id="importBtn">Import lyrics</button>
+          </div>
+          <ul class="openmic-list" id="openMicList" aria-live="polite"></ul>
+        </section>
+      </section>
+
+      <!-- ============ PROGRESS ============ -->
+      <section class="view progress" id="progress" data-view="progress" aria-label="Progress" hidden>
+        <div class="progress-sheet sheet">
+          <header class="progress-head">
+            <div>
+              <p class="mono sheet-meta">Stage record</p>
+              <h1 class="progress-title">Every take counts</h1>
+            </div>
+            <p class="progress-lede" id="progressLede">No takes yet. The first one is the hardest — pick a gel and sing.</p>
+          </header>
+
+          <div class="stat-row" id="statRow">
+            <div class="stat"><span class="mono">Takes</span><strong id="statTakes">0</strong></div>
+            <div class="stat"><span class="mono">Average</span><strong id="statAverage">—</strong></div>
+            <div class="stat"><span class="mono">Best take</span><strong id="statBest">—</strong></div>
+            <div class="stat"><span class="mono">In tune</span><strong id="statInTune">—</strong></div>
+          </div>
+
+          <div class="progress-cols">
+            <section class="progress-bests" aria-label="House records by song">
+              <h2 class="mono sub">House records</h2>
+              <ol class="best-list" id="bestList"></ol>
+            </section>
+            <div class="progress-side">
+              <section id="billWrap" aria-label="Singers ranked" hidden>
+                <h2 class="mono sub">The bill</h2>
+                <ol class="best-list" id="billList"></ol>
+              </section>
+              <section aria-label="Achievements">
+                <h2 class="mono sub">Achievements</h2>
+                <ul class="ach-list" id="achList"></ul>
+              </section>
+            </div>
+          </div>
+
+          <section class="ledger" aria-label="Take ledger">
+            <div class="ledger-head">
+              <h2 class="mono sub">Take ledger</h2>
+              <button class="btn-line btn-line-dark btn-small" type="button" id="exportBtn">Export record</button>
+            </div>
+            <div class="ledger-scroll">
+              <table class="ledger-table" id="ledgerTable">
+                <thead><tr><th scope="col">Take</th><th scope="col">Song</th><th scope="col">Key</th><th scope="col">Score</th><th scope="col">Grade</th><th scope="col">In tune</th><th scope="col"></th></tr></thead>
+                <tbody id="ledgerBody"></tbody>
+              </table>
+              <p class="ledger-empty" id="ledgerEmpty">The ledger fills in as you sing. Takes are saved in this browser only.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ LIVE TAKE ============ -->
+  <section class="perform" id="perform" data-gel="rose" aria-label="Live take" tabindex="-1" hidden>
+    <header class="perform-top">
+      <div class="perform-id">
+        <span class="mono perform-code" id="performCode">R38 · MIDNIGHT RADIO</span>
+        <span class="mono perform-mode" id="performMode">Scored take</span>
+      </div>
+      <div class="perform-clock mono" aria-live="off"><span id="performSection">Intro</span><span class="clock-dot">·</span><span id="performTime">0:00</span><span class="clock-sep">/</span><span id="performDur">1:34</span></div>
+      <div class="perform-actions">
+        <button class="pbtn" type="button" id="skipIntroBtn">Skip intro</button>
+        <button class="pbtn" type="button" id="pauseBtn">Pause</button>
+        <button class="pbtn pbtn-end" type="button" id="endBtn">End take</button>
+      </div>
+    </header>
+
+    <div class="perform-mid">
+      <div class="perform-lane-wrap">
+        <canvas id="stageLane" aria-label="Live pitch lane: expected melody in gel, your voice in white"></canvas>
+        <div class="lane-legend mono" id="performLegend" aria-hidden="true"><span><i class="lg lg-gel"></i>Expected note</span><span><i class="lg lg-voice"></i>Your voice</span><span><i class="lg lg-window"></i>45 cents in tune</span></div>
+      </div>
+      <div class="lyrics" id="lyrics">
+        <p class="lyric lyric-prev" id="lyricPrev" aria-hidden="true"></p>
+        <p class="lyric lyric-now" id="lyricNow" aria-live="polite"></p>
+        <p class="lyric lyric-next" id="lyricNext" aria-hidden="true"></p>
+      </div>
+    </div>
+
+    <footer class="perform-foot">
+      <div class="live-plate">
+        <span class="mono live-label" id="liveLabel">Live score</span>
+        <strong class="live-score" id="liveScore">0.0</strong>
+        <span class="mono live-sub" id="liveSub">Start on the first line</span>
+      </div>
+      <div class="perform-progress">
+        <div class="prog-track" aria-hidden="true"><i id="performProgress"></i><span class="prog-marks" id="performMarks"></span></div>
+        <div class="prog-labels mono"><span>Intro</span><span>Verse</span><span>Chorus</span><span>Bridge</span><span>Chorus</span><span>Outro</span></div>
+      </div>
+      <div class="perform-live-metrics" id="performMetrics" aria-hidden="true">
+        <div><span class="mono">Pitch</span><b id="livePitch">0</b></div>
+        <div><span class="mono">Timing</span><b id="liveTiming">0</b></div>
+        <div><span class="mono">Control</span><b id="liveControl">0</b></div>
+        <div><span class="mono">Streak</span><b id="liveStreak">0.0s</b></div>
+      </div>
+    </footer>
+    <div class="countin" id="countin" hidden aria-hidden="true"><span id="countinText">4</span></div>
+
+    <div class="pause-panel" id="pausePanel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+      <div class="pause-card">
+        <h2 class="drawer-title" id="pauseTitle">Paused</h2>
+        <label class="field field-range">
+          <span class="mono field-label">Music <output id="pauseBackingOut">80%</output></span>
+          <input type="range" id="pauseBacking" min="0" max="100" step="5" value="80">
+        </label>
+        <label class="field field-range" id="pauseGuideField">
+          <span class="mono field-label">Guide melody <output id="pauseGuideOut">30%</output></span>
+          <input type="range" id="pauseGuide" min="0" max="100" step="5" value="30">
+        </label>
+        <div class="pause-actions">
+          <button class="btn-start" type="button" id="resumeBtn">Resume</button>
+          <button class="btn-line btn-line-paper" type="button" id="restartBtn">Start over</button>
+          <button class="btn-line btn-line-paper" type="button" id="pauseEndBtn">End take</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCORECARD SHEET ============ -->
+  <section class="sheet-full" id="result" aria-label="Scorecard" hidden>
+    <article class="result-sheet" id="resultSheet" tabindex="-1">
+      <header class="result-top">
+        <div class="result-id">
+          <p class="mono result-kicker" id="resultKicker">Scorecard · Take 01</p>
+          <h1 class="result-title" id="resultTitle">Midnight Radio</h1>
+          <p class="result-sub" id="resultSub">Nova Vale · R38 Rose Gold · A minor</p>
+          <div class="result-singer" id="resultSingerField">
+            <span id="resultSingerLabel">Sung by</span>
+            <select class="picker picker-paper" id="resultSinger" aria-labelledby="resultSingerLabel"></select>
+            <input class="picker picker-paper" type="text" id="resultSingerNew" maxlength="24" autocomplete="off" placeholder="Name, then Enter" aria-label="Singer's name" hidden>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-line btn-line-dark" type="button" id="againBtn">Sing it again</button>
+          <button class="btn-ink" type="button" id="deskBtn">Back to the desk</button>
+        </div>
+      </header>
+
+      <div class="result-hero">
+        <div class="stamp" id="resultStamp" aria-hidden="true">
+          <span class="stamp-top mono">Belter grade</span>
+          <span class="stamp-grade" id="gradeLetter">A</span>
+          <span class="stamp-label" id="gradeLabel">Headliner</span>
+        </div>
+        <div class="result-score-block">
+          <div class="result-score-line">
+            <strong class="result-score" id="resultScore">86.4</strong>
+            <span class="result-outof">out of 100</span>
+          </div>
+          <p class="result-bestline mono" id="resultBest">New personal best</p>
+          <p class="result-note" id="resultNote"></p>
+          <p class="result-unlocked" id="resultUnlocked" hidden></p>
+        </div>
+        <dl class="result-quick" id="resultQuick">
+          <div><dt class="mono">Notes hit clean</dt><dd id="quickPerfect">0</dd></div>
+          <div><dt class="mono">Notes missed</dt><dd id="quickMissed">0</dd></div>
+          <div><dt class="mono">Longest in-tune run</dt><dd id="quickStreak">0.0s</dd></div>
+          <div><dt class="mono">Time in tune</dt><dd id="quickInTune">0%</dd></div>
+        </dl>
+      </div>
+
+      <div class="result-mid">
+        <section class="result-lane-wrap" aria-label="Your pitch lane">
+          <h2 class="mono sub">Your pitch lane</h2>
+          <div class="result-lane"><canvas id="resultLane" aria-label="Full take pitch lane: expected notes in gel, in-tune singing highlighted"></canvas></div>
+          <p class="mono lane-legend-text"><span><i class="lg lg-gel"></i>Expected melody</span><span><i class="lg lg-voice"></i>You, off pitch</span><span><i class="lg lg-hit"></i>You, in tune</span></p>
+        </section>
+        <section class="result-signals-wrap" aria-label="Weighted signals">
+          <h2 class="mono sub">Four weighted signals</h2>
+          <ul class="result-signals" id="resultSignals"></ul>
+        </section>
+      </div>
+
+      <section class="result-lines" aria-label="Line by line scores">
+        <div class="result-lines-head">
+          <h2 class="mono sub">Line by line</h2>
+          <p class="marks-key mono"><span><i class="mark mark-perfect"></i>Clean</span><span><i class="mark mark-good"></i>Held</span><span><i class="mark mark-missed"></i>Missed</span></p>
+        </div>
+        <ol class="line-grid" id="resultLines"></ol>
+      </section>
+
+      <footer class="result-foot">
+        <p class="result-foot-note" id="resultFootNote">Saved to this browser only. Nothing was uploaded.</p>
+        <div class="result-foot-actions">
+          <button class="btn-line btn-line-dark" type="button" id="playVoiceBtn" hidden>Play your take</button>
+          <a class="btn-line btn-line-dark" id="saveVoiceLink" hidden download="belter-take.webm">Save recording</a>
+          <button class="btn-line btn-line-dark" type="button" id="printBtn">Print</button>
+          <button class="btn-line btn-line-dark" type="button" id="deleteTakeBtn">Delete take</button>
+          <button class="btn-ink" type="button" id="againBtn2">Sing it again</button>
+        </div>
+      </footer>
+    </article>
+  </section>
+
+  <!-- ============ SETTINGS DRAWER ============ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <header class="drawer-head">
+      <div>
+        <p class="mono drawer-kicker">Room settings</p>
+        <h2 class="drawer-title" id="settingsTitle">Tune the room</h2>
+      </div>
+      <button class="icon-btn icon-btn-dark" type="button" id="closeSettings" aria-label="Close room settings">
+        <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="m3.5 3.5 11 11m0-11-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <label class="field">
+        <span class="mono field-label">Your name</span>
+        <input type="text" id="setSinger" maxlength="24" autocomplete="off" placeholder="Singer" aria-describedby="setSingerHelp">
+      </label>
+      <p class="field-help" id="setSingerHelp">Renames whoever is singing now, along with their takes. To add someone else, use the Singing menu on the desk.</p>
+
+      <label class="field">
+        <span class="mono field-label">Microphone</span>
+        <select id="setDevice"><option value="">Default microphone</option></select>
+      </label>
+
+      <label class="field field-range">
+        <span class="mono field-label">Input gain <output id="setGainOut">100%</output></span>
+        <input type="range" id="setGain" min="50" max="300" step="10" value="100">
+      </label>
+
+      <label class="field field-range">
+        <span class="mono field-label">Mic delay <output id="setDelayOut">80 ms</output></span>
+        <input type="range" id="setDelay" min="0" max="400" step="10" value="80" aria-describedby="setDelayHelp">
+      </label>
+      <p class="field-help" id="setDelayHelp">If your voice line trails the notes in the pitch lane, raise this. Bluetooth microphones need more.</p>
+
+      <label class="field field-range">
+        <span class="mono field-label">Music level <output id="setBackingOut">80%</output></span>
+        <input type="range" id="setBacking" min="0" max="100" step="5" value="80">
+      </label>
+
+      <label class="field field-range">
+        <span class="mono field-label">Guide melody level <output id="setGuideOut">30%</output></span>
+        <input type="range" id="setGuide" min="0" max="100" step="5" value="30">
+      </label>
+
+      <label class="field switch">
+        <input type="checkbox" id="setRecord">
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        <span class="field-label">Record each take</span>
+      </label>
+      <p class="field-help">Your voice and the music together, to replay or save from the scorecard. Recordings stay in this tab's memory, so save the ones you want before closing it.</p>
+
+      <div class="field">
+        <span class="mono field-label">Your data</span>
+        <p class="field-help">Takes, bests, settings and imported lyrics live in this browser's local storage. A backup file holds all of it except imported audio, and restoring one adds to what is here. Reset erases everything, imported tracks included.</p>
+        <div class="field-actions">
+          <button class="btn-line btn-line-paper btn-small" type="button" id="exportBtn2">Export backup</button>
+          <button class="btn-line btn-line-paper btn-small" type="button" id="restoreBtn">Restore backup</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" aria-label="Backup file" hidden>
+          <button class="btn-line btn-line-paper btn-small btn-danger" type="button" id="resetBtn">Reset everything</button>
+        </div>
+      </div>
+
+      <p class="drawer-meta mono">Belter · local only · no accounts · no uploads</p>
+    </div>
+  </aside>
+
+  <!-- ============ IMPORT DIALOG ============ -->
+  <dialog class="import-dialog" id="importDialog" aria-labelledby="importTitle">
+    <form method="dialog" class="import-form" id="importForm">
+      <header class="import-head">
+        <div>
+          <p class="mono drawer-kicker">Open mic</p>
+          <h2 class="drawer-title" id="importTitle">Import lyrics</h2>
+        </div>
+        <button class="icon-btn icon-btn-dark" type="button" id="closeImport" aria-label="Close import">
+          <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="m3.5 3.5 11 11m0-11-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="import-body">
+        <label class="field">
+          <span class="mono field-label">Title</span>
+          <input type="text" id="importTitleInput" maxlength="60" required autocomplete="off" placeholder="My lucky number">
+        </label>
+        <label class="field">
+          <span class="mono field-label">Artist <em>(optional)</em></span>
+          <input type="text" id="importArtistInput" maxlength="60" autocomplete="off" placeholder="Open mic night">
+        </label>
+        <label class="field">
+          <span class="mono field-label">Lyrics, one line per cue</span>
+          <textarea id="importLyrics" rows="7" required placeholder="First line of the song&#10;Second line of the song&#10;&#10;or timed: [00:12.00] First line of the song"></textarea>
+        </label>
+        <label class="field">
+          <span class="mono field-label">Backing track <em>(optional)</em></span>
+          <input type="file" id="importAudio" accept="audio/*" aria-describedby="importAudioNote">
+          <span class="field-help" id="importAudioNote" aria-live="polite"></span>
+        </label>
+        <label class="field field-range">
+          <span class="mono field-label">Track length <output id="importLenOut">3:00</output></span>
+          <input type="range" id="importLen" min="45" max="360" step="15" value="180">
+        </label>
+        <p class="field-help">Paste timed lyrics (LRC) and every line lands on its timestamp; plain lines are spread evenly across the track. Imports stay unscored because there is no reference melody. Everything is kept in this browser.</p>
+        <p class="import-error" id="importError" role="alert" hidden></p>
+      </div>
+      <footer class="import-foot">
+        <button class="btn-line btn-line-dark" type="button" id="cancelImport">Cancel</button>
+        <button class="btn-ink" type="submit" id="saveImport">Save to open mic</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
