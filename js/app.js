@@ -1,7 +1,7 @@
 /**
  * Belter — the desk itself.
  * Wires the songbook, stage, gel strip, live take, scorecard and record
- * together. State is local; audio is synthesized; nothing leaves the browser.
+ * together. State is local and the singer's voice never leaves the browser.
  */
 import {
   SONGS,
@@ -39,6 +39,7 @@ import {
   deleteTrack,
   clearTracks,
 } from './custom.js';
+import { youtubeId, openVideo, isPlaying } from './youtube.js';
 import { showResult, hideResult, redrawResultLane } from './result.js';
 import { drawLane, makeDemoPlan, demoPitchAt, renderDemoTake, noteIndexAt, noteName } from './lane.js';
 import {
@@ -404,6 +405,8 @@ function setPerformChrome(song, mode, useDemo) {
   $('performTime').textContent = '0:00';
   $('performSection').textContent = 'Intro';
   $('performMetrics').hidden = mode !== 'sing';
+  $('performVideo').hidden = !song.youtube;
+  $('lyrics').hidden = Boolean(song.youtube);
   $('liveLabel').textContent = mode === 'sing' ? 'Live score' : mode === 'open' ? 'Presence' : 'Listening';
 
   const legend = $('performLegend');
@@ -512,11 +515,27 @@ async function loadImportSong(item) {
   return buildCustomSong(item, await rig.ctx.decodeAudioData(await blob.arrayBuffer()));
 }
 
+/** The video stands in for the band: it takes the same music level and stop. */
+async function startVideo(song) {
+  const video = await openVideo($('performVideo'), song.youtube, {
+    onEnd: () => { if (state.take?.video) finishTake({ natural: true }); },
+    onError: async () => {
+      if (!state.take?.video) return;
+      await finishTake();
+      toast('YouTube stopped that video. Try another version of the song.', 'warn');
+    },
+  });
+  const setBacking = (level) => video.setVolume(level * 100);
+  setBacking(store.settings.backing);
+  video.playVideo();
+  return { video, audio: { setBacking, setGuide() {}, stop: () => video.destroy() } };
+}
+
 async function beginTake(options) {
   let song = findSong(state.queueId);
   const listen = Boolean(options.listen);
   const useDemo = options.demo ?? demoParam === '1';
-  const mode = listen ? 'listen' : options.importItem ? 'open' : 'sing';
+  const mode = listen ? 'listen' : options.importItem || song.youtube ? 'open' : 'sing';
 
   // on a restart the focus is still inside the stage that is about to go again
   if (!$('perform').contains(document.activeElement)) state.lastFocus = document.activeElement;
@@ -558,7 +577,22 @@ async function beginTake(options) {
   $('perform').hidden = false;
   lockRoom(true);
 
-  const audio = startBand({ song, mode, transpose }, 0, 4);
+  let video = null;
+  let audio;
+  if (song.youtube) {
+    try {
+      ({ video, audio } = await startVideo(song));
+    } catch {
+      $('performVideo').replaceChildren();
+      closeMic();
+      closePerform();
+      restoreFocus();
+      toast('That video could not be opened. YouTube songs need an internet connection.', 'warn');
+      return;
+    }
+  } else {
+    audio = startBand({ song, mode, transpose }, 0, 4);
+  }
   const session = {
     options,
     song,
@@ -566,8 +600,9 @@ async function beginTake(options) {
     transpose,
     useDemo,
     audio,
+    video,
     heard: null,
-    wallStart: takeWallStart(audio, 0.2),
+    wallStart: video ? performance.now() / 1000 : takeWallStart(audio, 0.2),
     from: 0,
     t: -1,
     phase: 'countin',
@@ -591,7 +626,7 @@ async function beginTake(options) {
   state.take = session;
   holdScreen(true);
   updateMicChip(mode === 'listen' ? 'off' : useDemo ? 'off' : 'live');
-  $('countin').hidden = false;
+  $('countin').hidden = Boolean(video);
   $('countinText').textContent = '4';
   $('perform').focus({ preventScroll: true });
   session.raf = requestAnimationFrame(tickTake);
@@ -616,7 +651,9 @@ function takeTime(session) {
 /** Follow what the room actually hears, including speaker (Bluetooth) latency. */
 function syncClock(session) {
   if (!session.audio || rig.ctx.state !== 'running') return;
-  const heard = rig.now() - session.audio.startAt + session.audio.from - (rig.ctx.outputLatency || 0);
+  const heard = session.video
+    ? session.video.getCurrentTime()
+    : rig.now() - session.audio.startAt + session.audio.from - (rig.ctx.outputLatency || 0);
   if (heard === session.heard) return; // the audio clock is not moving
   session.heard = heard;
   const drift = takeTime(session) - heard;
@@ -637,6 +674,14 @@ function tickTake() {
   session.raf = requestAnimationFrame(tickTake);
   if (session.phase === 'paused') return;
 
+  if (session.video) {
+    if (!isPlaying(session.video)) { // loading, an ad, or paused in the player: hold the clock
+      session.wallStart = performance.now() / 1000 - (Math.max(0, session.t) - session.from);
+      return;
+    }
+    session.song.duration = session.video.getDuration() || session.song.duration;
+    $('performDur').textContent = formatTime(session.song.duration);
+  }
   syncClock(session);
   const t = takeTime(session);
   session.t = t;
@@ -660,7 +705,7 @@ function tickTake() {
     session.phase = 'run';
     session.lastT = t;
   }
-  if (t >= session.song.duration) {
+  if (!session.video && t >= session.song.duration) { // a video says itself when it is over
     finishTake({ natural: true });
     return;
   }
@@ -821,6 +866,7 @@ async function togglePause() {
     session.phase = 'paused';
     showPausePanel(true);
     recorder.pause();
+    session.video?.pauseVideo();
     session.suspending = rig.suspend();
     return;
   }
@@ -841,6 +887,7 @@ async function togglePause() {
   session.wallStart = performance.now() / 1000 - (session.pauseT - session.from);
   session.phase = session.pauseT < 0 ? 'countin' : 'run';
   recorder.resume();
+  session.video?.playVideo();
   showPausePanel(false);
   holdScreen(true); // the browser lets go of the screen when a tab is hidden
 }
@@ -1084,7 +1131,7 @@ function dismissResult() {
 
 /** Sing whatever a scorecard or ledger row shows again, import included. */
 function repeatTake(take) {
-  if (take.kind === 'open') {
+  if (take.kind === 'open' && !findSong(take.songId)) {
     if (store.openMic.some((entry) => entry.id === take.songId)) {
       startImport(take.songId);
       return;
@@ -1292,6 +1339,7 @@ function setImportLength(seconds, locked) {
 
 function openImport() {
   $('importForm').reset();
+  $('importLyrics').required = true;
   importTrack = null;
   importError('');
   $('importAudioNote').textContent = TRACK_HELP;
@@ -1337,11 +1385,18 @@ async function saveImport(event) {
   event.preventDefault();
   const title = $('importTitleInput').value.trim();
   const text = $('importLyrics').value;
+  const link = $('importYoutube').value.trim();
+  const youtube = youtubeId(link);
+  if (link && !youtube) {
+    importError('That is not a YouTube video link. Copy it from the address bar or the Share button.');
+    return;
+  }
   let duration = importTrack ? importTrack.duration : Number($('importLen').value) || 180;
   let cues = null;
   let lyrics = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 
-  if (isTimedLyrics(text)) {
+  if (youtube) lyrics = []; // the video shows the words
+  else if (isTimedLyrics(text)) {
     const parsed = parseLrc(text, importTrack ? duration : 0);
     if (parsed.error) {
       importError(parsed.error);
@@ -1351,13 +1406,13 @@ async function saveImport(event) {
     lyrics = cues.map((cue) => cue.text);
     if (!importTrack) duration = cues[cues.length - 1].end + 4;
   }
-  if (!title || lyrics.length < 2) {
-    importError('Add a title and at least two lyric lines.');
+  if (!title || (!youtube && lyrics.length < 2)) {
+    importError('Add a title, and either a YouTube link or at least two lyric lines.');
     return;
   }
 
   const id = `om${Date.now().toString(36)}`;
-  if (importTrack) {
+  if (importTrack && !youtube) {
     $('saveImport').disabled = true;
     try {
       await saveTrack(id, importTrack.file);
@@ -1374,7 +1429,8 @@ async function saveImport(event) {
     artist: $('importArtistInput').value.trim(),
     lyrics,
     cues,
-    audioName: importTrack ? importTrack.file.name : null,
+    youtube,
+    audioName: importTrack && !youtube ? importTrack.file.name : null,
     duration,
     gelId: GELS[store.openMic.length % GELS.length].id,
     createdAt: Date.now(),
@@ -1577,6 +1633,9 @@ function bindEvents() {
   $('cancelImport').addEventListener('click', () => $('importDialog').close());
   $('importForm').addEventListener('submit', saveImport);
   $('importAudio').addEventListener('change', pickImportTrack);
+  $('importYoutube').addEventListener('input', (event) => {
+    $('importLyrics').required = !event.target.value.trim();
+  });
   $('importLen').addEventListener('input', (event) => {
     $('importLenOut').textContent = formatTime(Number(event.target.value));
     setRangeFill(event.target);

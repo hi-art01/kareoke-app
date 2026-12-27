@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: static HTML/CSS/JS ES modules with a zero-dependency Node static server, self-hosted fonts (Anybody, Hanken Grotesk, Fragment Mono), no build step, no network calls. Chosen so the whole karaoke room runs offline on localhost and every voice frame is processed on-device.
+delegated: static HTML/CSS/JS ES modules with a zero-dependency Node static server, self-hosted fonts (Anybody, Hanken Grotesk, Fragment Mono), no build step. The originals run offline on localhost; YouTube songs load YouTube's embedded player and need a connection. Every voice frame is processed on-device.
 
 ## Users
 
@@ -20,7 +20,7 @@ BELTER is karaoke that scores the singer. Six original songs with synthesized ba
 
 ## Positioning
 
-Most karaoke apps stream licensed music videos and judge with a vague pitch bar. BELTER works offline with original, purpose-written tracks, shows the expected melody against the singer's actual voice in a live pitch lane, and explains every point: pitch 45%, timing 20%, control 20%, presence 15%.
+Most karaoke apps stream licensed music videos and judge with a vague pitch bar. BELTER's own tracks work offline and are purpose-written. It shows the expected melody against the singer's actual voice in a live pitch lane, and explains every point: pitch 45%, timing 20%, control 20%, presence 15%.
 
 ## Operating Context
 
@@ -37,6 +37,7 @@ Most karaoke apps stream licensed music videos and judge with a vague pitch bar.
 - Several singers share one room. The Singing menu on the desk picks or adds one; every take is credited to them, and a take sung under the wrong name can be moved from its scorecard. Bests are kept per singer; the best of all is the house record.
 - Key transpose −6 to +6 semitones per song; guide melody level; music level; input gain. Music and guide levels can also be changed from the pause panel, mid-song.
 - Optional recording of each take: voice and music mixed together, lined up with the mic delay, to replay or save as a file from the scorecard.
+- YouTube karaoke songs: twelve built in (Sinatra, Billy Joel, Jimmy Buffett; list in `js/youtube.js`), and any other by pasting a link under Add a song. The video plays in YouTube's own player, tinted to the song's gel, and the take clock follows it. Unscored, because a video carries no melody data. Recordings hold only the voice. Uploads can be removed or stop allowing embedding at any time; swap the id when one does.
 - Unscored open-mic imports: lyrics plus an optional backing-track file (up to 15 minutes). Timed lyrics (LRC) land on their timestamps; plain lines are spread evenly. The vocal monitor reports presence, stability, longest hold and range; no score is invented without a reference melody.
 - Mic delay (default 80 ms, 0–400 ms) lines the voice up with the note it was sung on; speaker latency is followed automatically.
 - Takes pause from the button, Escape, when the tab goes to the background or when the microphone disconnects. The pause panel offers Resume, Start over and End take. A take with no singing in it is not saved.

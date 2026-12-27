@@ -2,7 +2,7 @@
  * Belter — zero-dependency static server.
  *
  * Serves the app on localhost so getUserMedia has a secure context and ES
- * modules load over http. No build step, no upload, no external request.
+ * modules load over http. No build step and no upload.
  */
 
 import { spawn } from 'node:child_process';
@@ -45,7 +45,7 @@ function send(res, status, body, headers = {}) {
 function securityHeaders() {
   return {
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer',
+    'Referrer-Policy': 'strict-origin-when-cross-origin', // YouTube refuses to play without an origin
     'Cross-Origin-Resource-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
   };

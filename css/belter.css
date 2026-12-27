@@ -598,6 +598,30 @@ main { flex: 1 1 auto; min-height: 0; }
   color: var(--paper-muted);
 }
 
+/* ---- Record (the turning disk behind everything) ------------------------- */
+
+.disk {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--black) 0 1.2%, transparent 1.4%),
+    radial-gradient(circle at 50% 41%, rgba(11, 11, 12, 0.6) 0 1.6%, transparent 1.8%),
+    radial-gradient(circle, var(--gel) 0 15%, rgba(11, 11, 12, 0.9) 15.3% 17%, transparent 17.3%),
+    conic-gradient(rgba(255, 255, 255, 0) 5%, rgba(255, 255, 255, 0.2) 12%, rgba(255, 255, 255, 0) 19% 55%, rgba(255, 255, 255, 0.14) 63%, rgba(255, 255, 255, 0) 70%),
+    repeating-radial-gradient(circle, #0b0b0c 0 3px, #1d1d21 4px 5px);
+  animation: disk-turn 9s linear infinite;
+}
+@keyframes disk-turn { to { transform: rotate(1turn); } }
+
+.disk-room { position: fixed; top: calc(50% - 60vmax); left: calc(50% - 60vmax); width: 120vmax; opacity: 0.55; }
+.stage > .disk { top: 11%; right: -90px; height: 43%; }
+/* lyrics are ink on gel, so the record stays a watermark until a video covers it */
+.perform-mid > .disk { top: calc(50% - 60vmin); left: calc(50% - 60vmin); width: 120vmin; opacity: 0.12; }
+.perform-mid:has(.perform-video:not([hidden])) > .disk { opacity: 1; }
+
 /* ---- Stage --------------------------------------------------------------- */
 
 .stage-wrap {
@@ -1552,6 +1576,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 .pbtn-end[disabled]:hover { background: var(--ink); border-color: var(--ink); }
 
 .perform-mid {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -1569,6 +1596,26 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   box-shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.95);
 }
 #stageLane { width: 100%; height: clamp(150px, 21vh, 300px); }
+/* The video is printed in ink on the song's gel, like everything else on stage. */
+.perform-video {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  isolation: isolate;
+}
+.perform-video:has(iframe)::before { content: ""; background: var(--gel); }
+.perform-video::before,
+.perform-video iframe {
+  grid-area: 1 / 1;
+  width: min(100cqw, 100cqh * 16 / 9);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.perform-video iframe { filter: grayscale(1) brightness(1.4) contrast(1.1); mix-blend-mode: multiply; }
+.perform:has(.perform-video:not([hidden])) #stageLane { height: clamp(80px, 13vh, 180px); }
 .lane-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2121,6 +2168,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .mic-chip { padding: 6px 9px 5px; }
   .mic-chip span { display: none; }
   .stage-ghost { display: none; }
+  .stage > .disk { opacity: 0.12; }
   .book-note { display: none; }
   .desk {
     grid-template-columns: 1fr;
@@ -2236,6 +2284,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 
 @media (max-height: 800px) {
   .book-note, .stage-ghost { display: none; }
+  .stage > .disk { opacity: 0.12; }
 }
 
 /* ---- Motion preferences -------------------------------------------------- */
@@ -2269,7 +2318,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .result-score { font-size: 3.6rem; }
   .result-mid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding: 12px 0; }
   .result-lane canvas { height: auto !important; }
-  .app, .skip-link, .perform, .drawer, .scrim, .toast, .import-dialog { display: none !important; }
+  .disk, .app, .skip-link, .perform, .drawer, .scrim, .toast, .import-dialog { display: none !important; }
   .sheet-full { position: static; background: #fff; padding: 0; overflow: visible; }
   .result-sheet { box-shadow: none; max-width: none; padding: 16px 18px; }
   .result-actions, .result-foot-actions { display: none; }

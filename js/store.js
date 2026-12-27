@@ -324,6 +324,7 @@ function isTake(take) {
 function isImport(item) {
   return isText(item.id) && isText(item.title) && Number.isFinite(item.duration)
     && Array.isArray(item.lyrics) && item.lyrics.every(isText)
+    && (!item.youtube || /^[\w-]{11}$/.test(item.youtube))
     && (!item.cues || (Array.isArray(item.cues) && item.cues.every((cue) => isText(cue?.text) && areNumbers(cue.start, cue.end))));
 }
 

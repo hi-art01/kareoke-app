@@ -19,6 +19,7 @@ import {
 } from '../js/store.js';
 import { Mic, scheduleTake } from '../js/audio.js';
 import { isTimedLyrics, parseLrc, buildCustomSong } from '../js/custom.js';
+import { YOUTUBE_SONGS, youtubeId } from '../js/youtube.js';
 
 const song = findSong('midnight-radio');
 
@@ -412,6 +413,22 @@ test('imports become playable songs, with or without a backing track', () => {
 /* -------------------------------------------------------------------------- */
 /* Local record                                                                */
 /* -------------------------------------------------------------------------- */
+
+test('YouTube links give up their video id, and nothing else does', () => {
+  const id = 'rW2541x8VzY';
+  for (const link of [`https://www.youtube.com/watch?v=${id}`, `youtube.com/watch?list=PL1&v=${id}&t=9s`,
+    `https://youtu.be/${id}?si=x`, `https://m.youtube.com/shorts/${id}`, ` https://music.youtube.com/watch?v=${id} `]) {
+    assert.equal(youtubeId(link), id, link);
+  }
+  for (const link of ['', id, 'https://www.youtube.com/@SingKing', `https://evil.example/watch?v=${id}`, `https://youtu.be/${id}extra`]) {
+    assert.equal(youtubeId(link), null, link);
+  }
+  assert.equal(new Set(YOUTUBE_SONGS.map((song) => song.id)).size, 12);
+  for (const song of YOUTUBE_SONGS) {
+    assert.equal(findSong(song.id), song);
+    assert.match(song.youtube, /^[\w-]{11}$/);
+  }
+});
 
 test('take numbers keep counting after the ledger is trimmed', () => {
   const store = emptyStore();

@@ -161,7 +161,7 @@ export function drawLane(canvas, options = {}) {
 
   // --- time axis on whole-song views
   if (full && !mini) {
-    const stepSec = duration > 70 ? 15 : 10;
+    const stepSec = duration > 70 ? 15 * Math.ceil(duration / 180) : 10;
     c.font = `400 11px ${MONO}`;
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';

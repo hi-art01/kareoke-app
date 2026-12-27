@@ -8,6 +8,9 @@ import {
   bestFor, singerBest, bestLine, latestTake, singersOf, standings, storeStats, achievements, formatDate,
 } from './store.js';
 import { drawLane } from './lane.js';
+import { YOUTUBE_SONGS } from './youtube.js';
+
+const SONGBOOK = [...SONGS, ...YOUTUBE_SONGS];
 
 const $ = (id) => document.getElementById(id);
 
@@ -95,7 +98,7 @@ function gelOf(take) {
 }
 
 export function categories() {
-  return ['All', ...new Set(SONGS.map((song) => song.category))];
+  return ['All', ...new Set(SONGBOOK.map((song) => song.category))];
 }
 
 export function transposeFor(store, songId) {
@@ -158,7 +161,7 @@ export function renderSongbook(ui) {
   }
 
   const query = ui.state.query.trim().toLowerCase();
-  const songs = SONGS.filter((song) => {
+  const songs = SONGBOOK.filter((song) => {
     if (ui.state.filter !== 'All' && song.category !== ui.state.filter) return false;
     if (!query) return true;
     return `${song.title} ${song.artist} ${song.genre} ${song.category} ${song.tagline} ${song.difficulty}`
@@ -171,7 +174,7 @@ export function renderSongbook(ui) {
   for (const song of songs) list.append(songRow(ui, song));
 
   $('songEmpty').hidden = songs.length > 0;
-  $('songCount').textContent = songs.length === SONGS.length ? `${SONGS.length} tracks` : `${songs.length} of ${SONGS.length}`;
+  $('songCount').textContent = songs.length === SONGBOOK.length ? `${SONGBOOK.length} tracks` : `${songs.length} of ${SONGBOOK.length}`;
   syncSongbook(ui);
 }
 
@@ -207,24 +210,20 @@ export function renderStage(ui) {
   document.documentElement.style.setProperty('--gel', song.gel.hex);
 
   $('stageCode').textContent = song.custom
-    ? `Open mic · ${song.gel.code} ${song.gel.name}`
+    ? `YouTube · ${song.gel.code} ${song.gel.name}`
     : `Gel ${pad2(SONGS.indexOf(song) + 1)} · ${song.gel.code} ${song.gel.name}`;
-  $('stageBest').textContent = song.custom ? 'Unscored import' : bestSummary(store, song);
+  $('stageBest').textContent = song.custom ? 'Unscored' : bestSummary(store, song);
   $('stageGenre').textContent = song.custom
-    ? 'Open mic · lyrics cue · no backing'
+    ? `${song.genre} · karaoke video`
     : `${song.genre} · ${song.bpm} bpm · ${keyLabelFor(song, transpose)}`;
   $('stageTitle').textContent = song.title;
-  $('stageGhost').textContent = song.custom ? 'OM' : song.gel.code;
+  $('stageGhost').textContent = song.custom ? 'YT' : song.gel.code;
   $('stageArtist').textContent = song.artist || 'Open mic';
-  $('stageTagline').textContent = song.custom
-    ? 'Your lyrics, cued evenly. No reference melody, so no invented grade — the monitor listens instead.'
-    : song.tagline;
+  $('stageTagline').textContent = song.tagline;
   $('factLength').textContent = formatTime(song.duration);
-  $('factLevel').textContent = song.custom ? 'Open mic' : song.difficulty;
+  $('factLevel').textContent = song.difficulty;
   $('factKey').textContent = song.custom ? '—' : keyLabelFor(song, transpose);
-  $('factNotes').textContent = song.custom ? String(song.lineCount) : String(song.notes.length);
-  const notesLabel = $('factNotes').parentElement.querySelector('.mono');
-  if (notesLabel) notesLabel.textContent = song.custom ? 'Lines' : 'Notes';
+  $('factNotes').textContent = song.custom ? '—' : String(song.notes.length);
 
   $('keyRead').textContent = song.custom ? '—' : keyLabelFor(song, transpose);
   $('keyRange').textContent = song.custom ? 'Unscored' : transposeRange(song, transpose);
@@ -243,7 +242,7 @@ export function renderStage(ui) {
   $('startBtn').disabled = false;
   $('listenBtn').disabled = Boolean(song.custom) ? true : false;
   $('listenBtn').title = song.custom
-    ? 'Imports have no backing track — sing it with the lyric cue'
+    ? 'YouTube songs have no guide melody to listen through'
     : 'Play the track with guide vocals and lyrics, without scoring';
 }
 
@@ -299,7 +298,7 @@ export function syncStrip(ui) {
   if (selectedSong) {
     $('stripCaption').textContent = `${pad2(SONGS.indexOf(selectedSong) + 1)} / ${pad2(SONGS.length)} · ${selectedSong.gel.code} ${selectedSong.gel.name} · ${selectedSong.title}`;
   } else if (song) {
-    $('stripCaption').textContent = `Open mic · ${song.title} · unscored`;
+    $('stripCaption').textContent = `YouTube · ${song.title} · unscored`;
   }
 }
 
@@ -318,7 +317,7 @@ export function renderMiniLane(ui) {
     mini: true,
   });
   if (song.custom) {
-    $('miniLaneCap').textContent = 'Lyric cue · unscored';
+    $('miniLaneCap').textContent = 'Follow the video · unscored';
   } else if (last && Number.isFinite(last.record.score)) {
     $('miniLaneCap').textContent = `Last take · ${last.record.score.toFixed(1)} · ${last.record.grade}`;
   } else {
@@ -399,14 +398,14 @@ export function renderLibrary(ui) {
 
   const grid = $('libGrid');
   grid.replaceChildren();
-  const songs = SONGS.filter((song) => ui.state.libFilter === 'All' || song.category === ui.state.libFilter);
+  const songs = SONGBOOK.filter((song) => ui.state.libFilter === 'All' || song.category === ui.state.libFilter);
   for (const song of songs) {
     const card = el('article', 'lib-card');
     card.style.setProperty('--card-gel', song.gel.hex);
 
     const top = el('div', 'lib-card-top');
-    top.append(el('span', 'lib-code', `Gel ${pad2(SONGS.indexOf(song) + 1)} · ${song.gel.code} ${song.gel.name}`));
-    top.append(el('span', 'lib-best', bestSummary(ui.store, song)));
+    top.append(el('span', 'lib-code', `${song.custom ? 'YouTube' : `Gel ${pad2(SONGS.indexOf(song) + 1)}`} · ${song.gel.code} ${song.gel.name}`));
+    top.append(el('span', 'lib-best', song.custom ? 'Unscored' : bestSummary(ui.store, song)));
 
     card.append(top);
     card.append(el('h2', 'lib-title', song.title));
@@ -415,19 +414,22 @@ export function renderLibrary(ui) {
 
     const facts = el('div', 'lib-facts');
     facts.append(el('span', null, formatTime(song.duration)));
-    facts.append(el('span', null, `${song.bpm} bpm`));
-    facts.append(el('span', null, song.difficulty));
-    facts.append(el('span', null, `${song.lineCount} lines`));
+    facts.append(el('span', null, song.custom ? song.genre : `${song.bpm} bpm`));
+    facts.append(el('span', null, song.custom ? 'Video' : song.difficulty));
+    if (!song.custom) facts.append(el('span', null, `${song.lineCount} lines`));
     card.append(facts);
 
     const actions = el('div', 'lib-actions');
     const sing = el('button', 'lib-sing', 'Sing this');
     sing.type = 'button';
     sing.addEventListener('click', () => ui.handlers.startSong(song.id, { listen: false }));
-    const listen = el('button', 'lib-listen', 'Listen through');
-    listen.type = 'button';
-    listen.addEventListener('click', () => ui.handlers.startSong(song.id, { listen: true }));
-    actions.append(sing, listen);
+    actions.append(sing);
+    if (!song.custom) {
+      const listen = el('button', 'lib-listen', 'Listen through');
+      listen.type = 'button';
+      listen.addEventListener('click', () => ui.handlers.startSong(song.id, { listen: true }));
+      actions.append(listen);
+    }
     card.append(actions);
     grid.append(card);
   }
@@ -452,7 +454,9 @@ export function renderOpenMic(ui) {
     chip.style.setProperty('--om-gel', gel.hex);
     const text = el('div', 'om-text');
     text.append(el('div', 'om-title', item.title));
-    text.append(el('div', 'om-meta', `${item.artist || 'Open mic'} · ${item.lyrics.length} ${item.cues ? 'timed cues' : 'cues'} · ${formatTime(item.duration)} · ${item.audioName ? 'backing track' : 'no backing'}`));
+    text.append(el('div', 'om-meta', item.youtube
+      ? `${item.artist || 'Open mic'} · YouTube video`
+      : `${item.artist || 'Open mic'} · ${item.lyrics.length} ${item.cues ? 'timed cues' : 'cues'} · ${formatTime(item.duration)} · ${item.audioName ? 'backing track' : 'no backing'}`));
     const actions = el('div', 'om-actions');
     const sing = el('button', 'om-btn', 'Sing');
     sing.type = 'button';

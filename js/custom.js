@@ -124,6 +124,7 @@ export function buildCustomSong(item, audioBuffer = null) {
     sections: [{ id: 'open', name: 'Open mic', type: 'open', start: 0, end: duration, startBar: 0, bars: 0 }],
     arrangement: null,
     audioBuffer,
+    youtube: item.youtube || null,
   };
 }
 
