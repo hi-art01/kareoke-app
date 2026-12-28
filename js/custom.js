@@ -121,7 +121,7 @@ export function buildCustomSong(item, audioBuffer = null) {
     lines,
     notes: [],
     lineCount: lines.length,
-    sections: [{ id: 'open', name: 'Open mic', type: 'open', start: 0, end: duration, startBar: 0, bars: 0 }],
+    sections: [{ id: 'open', name: item.youtube ? 'YouTube' : 'Open mic', type: 'open', start: 0, end: duration, startBar: 0, bars: 0 }],
     arrangement: null,
     audioBuffer,
     youtube: item.youtube || null,

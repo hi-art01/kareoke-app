@@ -11,6 +11,7 @@ import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { searchKaraoke } from './youtube-search.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const BASE_PORT = Number(process.env.PORT) || 5174;
@@ -85,6 +86,18 @@ const server = createServer(async (req, res) => {
     pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   } catch {
     send(res, 400, 'Bad request');
+    return;
+  }
+
+  if (pathname === '/api/search') {
+    const query = new URL(req.url, 'http://localhost').searchParams.get('q')?.trim().slice(0, 100);
+    try {
+      const songs = query ? await searchKaraoke(query) : [];
+      send(res, 200, JSON.stringify(songs), { 'Content-Type': MIME['.json'], ...securityHeaders() });
+    } catch (error) {
+      console.error(`YouTube search failed: ${error.message}`);
+      send(res, 502, 'YouTube search failed');
+    }
     return;
   }
 

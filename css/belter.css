@@ -598,6 +598,32 @@ main { flex: 1 1 auto; min-height: 0; }
   color: var(--paper-muted);
 }
 
+#ytSearch { width: 100%; margin-bottom: 8px; overflow-wrap: anywhere; }
+
+.heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 36px;
+  min-height: 36px;
+  color: inherit;
+}
+.heart path { fill: none; transition: fill 0.14s ease; }
+.heart:hover path { fill: rgba(11, 11, 12, 0.16); }
+.heart[aria-pressed="true"] path { fill: currentColor; }
+.heart span { display: none; }
+.song-list li { display: flex; align-items: center; border-top: 1px solid var(--paper-line); }
+.song-list .song-row { flex: 1 1 auto; min-width: 0; border: 0; }
+.song-list .heart, .result-actions .heart { color: var(--paper-ink); }
+.song-list .heart[aria-pressed="true"] path, .result-actions .heart[aria-pressed="true"] path { fill: var(--rose); }
+.result-actions .heart { padding: 0 11px; border: 1.5px solid; border-radius: 2px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.result-actions .heart span { display: inline; }
+.lib-actions .heart { margin-left: auto; color: var(--ink); }
+
+.stage-title.is-long { font-size: clamp(1.5rem, 2.2vw, 2.6rem); max-width: 20ch; }
+#ytSearch + .song-list { min-height: 120px; }
+
 /* ---- Record (the turning disk behind everything) ------------------------- */
 
 .disk {

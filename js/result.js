@@ -1,18 +1,19 @@
 /**
- * The printed scorecard. One sheet, three honest shapes:
- * a scored take, an unscored open-mic monitor, or a listen-through.
+ * The printed scorecard. One sheet for a scored take, with or without a melody
+ * behind it, a listen-through, or an ungraded open-mic take from an older save.
  */
 import { findSong, GEL_BY_ID, GELS } from './songs.js';
 import { drawLane } from './lane.js';
 import { bestLine } from './store.js';
+import { SCORE_WEIGHTS } from './pitch.js';
 
 const $ = (id) => document.getElementById(id);
 
-const WEIGHTS = [
-  ['pitch', 'Pitch', '45%'],
-  ['timing', 'Timing', '20%'],
-  ['control', 'Control', '20%'],
-  ['presence', 'Presence', '15%'],
+const SIGNALS = [
+  ['pitch', 'Pitch'],
+  ['timing', 'Timing'],
+  ['control', 'Control'],
+  ['presence', 'Presence'],
 ];
 
 function el(tag, className, text) {
@@ -140,7 +141,7 @@ export function showResult(take, options = {}) {
     note.textContent = take.note || '';
     quick.hidden = false;
     mid.hidden = false;
-    linesSection.hidden = false;
+    linesSection.hidden = !take.lines;
     SHORT_DT.forEach((label, i) => {
       const dt = quick.querySelectorAll('dt')[i];
       if (dt) dt.textContent = label;
@@ -151,11 +152,13 @@ export function showResult(take, options = {}) {
     $('quickInTune').textContent = `${take.inTunePct ?? 0}%`;
     $('resultFootNote').textContent = take.demo
       ? `Synthetic demo take · ${take.totalNotes ?? 0} notes · ${song?.lineCount ?? 0} lines · nothing was saved.`
-      : `${take.totalNotes ?? 0} notes · ${song?.lineCount ?? 0} lines · saved to this browser only. Nothing was uploaded.`;
+      : !take.lines
+        ? 'Graded on tuning, steadiness and how much you sang. With no melody on file, the tune itself is not checked.'
+        : `${take.totalNotes ?? 0} notes · ${song?.lineCount ?? 0} lines · saved to this browser only. Nothing was uploaded.`;
   }
 
   // --- signals
-  document.querySelector('.result-signals-wrap .sub').textContent = isOpen ? 'What the room heard' : 'Four weighted signals';
+  document.querySelector('.result-signals-wrap .sub').textContent = isOpen ? 'What the room heard' : 'Weighted signals';
   const signalList = $('resultSignals');
   signalList.replaceChildren();
   if (isOpen) {
@@ -168,9 +171,11 @@ export function showResult(take, options = {}) {
     );
   } else if (!isListen) {
     const metrics = take.metrics || {};
-    for (const [key, name, weight] of WEIGHTS) {
-      const value = Number.isFinite(metrics[key]) ? metrics[key] : 0;
-      signalList.append(signalRow(name, weight, String(Math.round(value)), value));
+    const measured = SIGNALS.filter(([key]) => Number.isFinite(metrics[key]));
+    const total = measured.reduce((sum, [key]) => sum + SCORE_WEIGHTS[key], 0);
+    for (const [key, name] of measured) {
+      const weight = `${Math.round((SCORE_WEIGHTS[key] / total) * 100)}%`;
+      signalList.append(signalRow(name, weight, String(Math.round(metrics[key])), metrics[key]));
     }
   }
 
@@ -191,7 +196,7 @@ export function showResult(take, options = {}) {
           return span;
         };
         laneLegend.append(
-          mk('lg-gel', 'Expected melody'),
+          ...(take.lines ? [mk('lg-gel', 'Expected melody')] : []),
           mk('lg-voice', 'You, off pitch'),
           mk('lg-hit', 'You, in tune'),
         );
@@ -211,7 +216,7 @@ export function showResult(take, options = {}) {
   // --- line grid
   const lineGrid = $('resultLines');
   lineGrid.replaceChildren();
-  if (!isOpen && !isListen && song) {
+  if (take.lines && song) {
     const scores = Array.isArray(take.lines) ? take.lines : [];
     song.lines.forEach((line, index) => {
       const score = scores[index];

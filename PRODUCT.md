@@ -25,7 +25,7 @@ Most karaoke apps stream licensed music videos and judge with a vague pitch bar.
 ## Operating Context
 
 - Runs in a desktop or mobile browser at `http://127.0.0.1:5174`; microphone permission unlocks scoring.
-- Without a microphone a singer can still run any track in Listen-through mode, and unscored open-mic imports work with a vocal monitor only.
+- Without a microphone a singer can still run any track in Listen-through mode, but nothing is graded.
 - Singers, takes, records and settings live in `localStorage`; imported backing tracks live in IndexedDB; recordings stay in page memory until the singer saves them, and are never uploaded.
 - The storage keys still carry the app's first name (`footlight.v1`, `footlight-custom`) so takes saved before the rename are kept. Do not rename them without a migration.
 - The screen is kept awake during a song where the browser allows it.
@@ -37,8 +37,10 @@ Most karaoke apps stream licensed music videos and judge with a vague pitch bar.
 - Several singers share one room. The Singing menu on the desk picks or adds one; every take is credited to them, and a take sung under the wrong name can be moved from its scorecard. Bests are kept per singer; the best of all is the house record.
 - Key transpose −6 to +6 semitones per song; guide melody level; music level; input gain. Music and guide levels can also be changed from the pause panel, mid-song.
 - Optional recording of each take: voice and music mixed together, lined up with the mic delay, to replay or save as a file from the scorecard.
-- YouTube karaoke songs: twelve built in (Sinatra, Billy Joel, Jimmy Buffett; list in `js/youtube.js`), and any other by pasting a link under Add a song. The video plays in YouTube's own player, tinted to the song's gel, and the take clock follows it. Unscored, because a video carries no melody data. Recordings hold only the voice. Uploads can be removed or stop allowing embedding at any time; swap the id when one does.
-- Unscored open-mic imports: lyrics plus an optional backing-track file (up to 15 minutes). Timed lyrics (LRC) land on their timestamps; plain lines are spread evenly. The vocal monitor reports presence, stability, longest hold and range; no score is invented without a reference melody.
+- YouTube karaoke songs: twelve built in (`js/youtube.js`), any other by searching in the Songbook or pasting a link under Add a song. The local server reads YouTube's public results page (`youtube-search.mjs`) and keeps only videos that allow embedding; it sends the search words and nothing else. That page can change without notice. The video plays in YouTube's own player, tinted to the song's gel, and the take clock follows it. Recordings hold only the voice.
+- Lineup: a heart on every song (songbook, stage, Songs page, scorecard) keeps it at the top of the songbook and under the Lineup filter. It is how a searched YouTube song is saved. The lineup is shared by the room, not per singer, and is part of the backup.
+- Songs with no melody on file (YouTube and imports) are graded by `FreeScorer`: each held note against the nearest true semitone (pitch 56%), wobble within notes (control 25%) and how much was sung (presence 19%). Timing needs a melody, so it is left out. It cannot tell a right tune from a wrong one, and the scorecard says so. These scores count toward bests, house records and standings like any other.
+- Open-mic imports: lyrics plus an optional backing-track file (up to 15 minutes). Timed lyrics (LRC) land on their timestamps; plain lines are spread evenly.
 - Mic delay (default 80 ms, 0–400 ms) lines the voice up with the note it was sung on; speaker latency is followed automatically.
 - Takes pause from the button, Escape, when the tab goes to the background or when the microphone disconnects. The pause panel offers Resume, Start over and End take. A take with no singing in it is not saved.
 - The browser queues microphone audio while playback is paused. `Mic.flush()` drops that queue on every start and resume; without it the voice is scored late and a pause costs points.
@@ -53,7 +55,7 @@ Most karaoke apps stream licensed music videos and judge with a vague pitch bar.
 
 ## Evidence on Hand
 
-- `js/songs.js` holds the six original songs and their synthesized arrangements; `js/pitch.js` holds the pitch estimator, streaming scorer, grader and vocal monitor; `js/store.js` holds singers, takes, records and backups.
+- `js/songs.js` holds the six original songs and their synthesized arrangements; `js/pitch.js` holds the pitch estimator, both scorers and the grader; `js/store.js` holds singers, takes, records and backups.
 - `node --test tests/score.test.mjs` covers scoring, saved data, backups and imports.
 - Fonts are self-hosted open-source faces already vendored in `assets/fonts`.
 
@@ -61,7 +63,7 @@ Most karaoke apps stream licensed music videos and judge with a vague pitch bar.
 
 1. One decision per state: the desk queues a song, the stage asks for one thing, the scorecard explains the result.
 2. Show the evidence, never just the verdict: expected notes and actual voice share the same lane.
-3. Honest scoring: a missed note is missed, a listened track is not scored, an import is not scored.
+3. Honest scoring: a missed note is missed, a listened track is not scored, and a grade given without a melody says what it could not check.
 4. Working first: every control changes something real and survives a reload.
 5. The room matters: readable at low light and from a sofa, keyboard-operable, reduced-motion aware, usable at phone width.
 

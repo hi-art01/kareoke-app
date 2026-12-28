@@ -388,90 +388,108 @@ export class Scorer {
   }
 }
 
-/** Vocal monitor used for unscored open-mic imports (no reference melody). */
-export class VocalMonitor {
+/** A note this far from true pitch, in cents, still counts as in tune without a melody. */
+export const FREE_TUNE_CENTS = 20;
+const MIN_NOTE_SECONDS = 0.12;
+/** Share of a song that is singing rather than intro, breaths and solos. */
+const SUNG_SHARE = 0.4;
+
+/**
+ * Grades a voice with no melody to compare it to (YouTube songs and imports).
+ * Every held note is measured against the nearest true semitone, so it hears
+ * flat, sharp and wobbly singing but cannot tell whether it was the right tune.
+ * Timing needs the melody too, so its weight is shared out among the rest.
+ */
+export class FreeScorer {
   constructor() {
-    this.frames = [];
+    this.note = null;
+    this.noteTime = 0;
+    this.tuneTotal = 0;
+    this.steadyTotal = 0;
+    this.inTuneTime = 0;
+    this.notes = 0;
+    this.perfect = 0;
+    this.missed = 0;
     this.voicedTime = 0;
     this.totalTime = 0;
-    this.steadyTotal = 0;
-    this.steadyTime = 0;
-    this.current = 0;
-    this.best = 0;
-    this.minMidi = Infinity;
-    this.maxMidi = -Infinity;
+    this.streak = 0;
+    this.bestStreak = 0;
   }
 
-  addFrame(pitch, dt = 1 / 60, active = true) {
-    const step = clamp(dt, 0.004, 0.2);
-    if (!active) {
-      this.current = 0;
-      return;
-    }
-    this.totalTime += step;
+  addFrame(time, pitch, delta = 1 / 60) {
+    const dt = clamp(delta, 0.004, 0.2);
+    this.totalTime += dt;
     const voiced = Boolean(pitch && pitch.freq && pitch.clarity >= VOICE_CLARITY_FLOOR && pitch.rms >= VOICE_RMS_FLOOR);
     if (!voiced) {
-      this.current = 0;
+      this.closeNote();
       return;
     }
-    const midi = pitch.midi;
-    this.voicedTime += step;
-    this.minMidi = Math.min(this.minMidi, midi);
-    this.maxMidi = Math.max(this.maxMidi, midi);
-    if (this.frames.length === 0 || Math.abs(midi - this.frames[this.frames.length - 1].midi) <= 1.2) {
-      this.current += step;
-      this.best = Math.max(this.best, this.current);
-      // keep only a small recent window for the steadiness calculation
-      this.frames.push({ midi, dt: step });
-      if (this.frames.length > 60) this.frames.shift();
-      if (this.frames.length >= 4) {
-        this.steadyTotal += this.getStability() * step;
-        this.steadyTime += step;
-      }
+    this.voicedTime += dt;
+    // wide enough for vibrato, too narrow for the next note of the tune
+    if (this.note && Math.abs(pitch.midi - this.note.sum / this.note.dur) > 0.6) this.closeNote();
+    this.note ??= { dur: 0, sum: 0, squares: 0 };
+    this.note.dur += dt;
+    this.note.sum += pitch.midi * dt;
+    this.note.squares += pitch.midi * pitch.midi * dt;
+  }
+
+  closeNote() {
+    const { note } = this;
+    this.note = null;
+    if (!note || note.dur < MIN_NOTE_SECONDS) return; // a slide between notes
+    const mean = note.sum / note.dur;
+    const off = Math.abs(mean - Math.round(mean)) * 100;
+    const wobble = Math.sqrt(Math.max(0, note.squares / note.dur - mean * mean)) * 100;
+    this.noteTime += note.dur;
+    this.tuneTotal += Math.exp(-0.5 * (off / 20) ** 2) * note.dur;
+    this.steadyTotal += clamp(1 - wobble / 70, 0, 1) * note.dur;
+    this.notes += 1;
+    if (off <= FREE_TUNE_CENTS) {
+      this.perfect += 1;
+      this.inTuneTime += note.dur;
+      this.streak += note.dur;
+      this.bestStreak = Math.max(this.bestStreak, this.streak);
     } else {
-      this.frames = [{ midi, dt: step }];
-      this.current = step;
+      this.streak = 0;
+      if (off > 35) this.missed += 1;
     }
   }
 
   getLive() {
-    const presence = this.totalTime > 0 ? clamp(this.voicedTime / this.totalTime, 0, 1) : 0;
-    const stability = this.getStability();
+    const heard = this.noteTime || 1;
+    // random notes average about 0.5 here and a trained voice about 0.9
+    const pitch = clamp((this.tuneTotal / heard - 0.4) / 0.5, 0, 1);
+    const control = this.steadyTotal / heard;
+    const presence = this.totalTime > 0 ? clamp(this.voicedTime / (this.totalTime * SUNG_SHARE), 0, 1) : 0;
+    const { pitch: p, control: c, presence: s } = SCORE_WEIGHTS;
+    const percent = (value) => Math.round(value * 1000) / 10;
     return {
-      presence: Math.round(presence * 100),
-      stability: Math.round(stability * 100),
-      hold: Math.round(this.best * 10) / 10,
-      range: this.getRange(),
+      score: percent((p * pitch + c * control + s * presence) / (p + c + s)),
+      metrics: { pitch: percent(pitch), control: percent(control), presence: percent(presence) },
+      streak: this.streak,
+      perfect: this.perfect,
+      started: this.notes,
     };
   }
 
-  getStability() {
-    if (this.frames.length < 4) return 0;
-    let weight = 0;
-    let mean = 0;
-    for (const f of this.frames) { mean += f.midi * f.dt; weight += f.dt; }
-    mean /= weight;
-    let variance = 0;
-    for (const f of this.frames) variance += f.dt * Math.pow(f.midi - mean, 2);
-    variance /= weight;
-    return clamp(1 - Math.sqrt(variance) / 2.2, 0, 1);
-  }
-
-  getRange() {
-    if (!Number.isFinite(this.minMidi) || !Number.isFinite(this.maxMidi)) return 0;
-    return Math.round((this.maxMidi - this.minMidi) * 10) / 10;
-  }
-
-  finalize() {
-    const live = this.getLive();
+  finalize({ partial = false } = {}) {
+    this.closeNote();
+    const { score, metrics } = this.getLive();
+    const grade = gradeFor(score);
     return {
-      scored: false,
-      presencePct: live.presence,
-      // steadiness across the whole take, not just its last second
-      stabilityPct: this.steadyTime > 0 ? Math.round((this.steadyTotal / this.steadyTime) * 100) : 0,
-      longestHold: live.hold,
-      rangeSemitones: live.range,
+      score,
+      grade: grade.grade,
+      label: grade.label,
+      // the usual C note is about the guide melody, and there is none here
+      note: grade.grade === 'C' ? 'The bones are there. Hold each note a little longer and run it back.' : grade.note,
+      metrics,
+      perfectNotes: this.perfect,
+      missedNotes: this.missed,
+      totalNotes: this.notes,
+      bestStreak: Math.round(this.bestStreak * 10) / 10,
+      inTunePct: this.noteTime > 0 ? Math.round((this.inTuneTime / this.noteTime) * 100) : 0,
       sungSeconds: Math.round(this.voicedTime * 10) / 10,
+      partial,
     };
   }
 }

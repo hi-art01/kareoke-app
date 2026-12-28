@@ -32,6 +32,8 @@ export function emptyStore() {
     /** Achievement ids, kept so trimming old takes never takes one away. */
     earned: [],
     openMic: [],
+    /** Hearted songs, with enough about each to bring a searched one back. */
+    lineup: [],
     createdAt: Date.now(),
   };
 }
@@ -42,6 +44,10 @@ function isObject(value) {
 
 const objectOr = (value, fallback) => (isObject(value) ? value : fallback);
 const listOr = (value) => (Array.isArray(value) ? value : []);
+
+function isLineupSong(song) {
+  return isObject(song) && isText(song.id) && isText(song.title) && Number.isFinite(song.duration);
+}
 
 /** Fill in whatever a saved record is missing, including older saves. */
 function normalise(parsed) {
@@ -56,6 +62,7 @@ function normalise(parsed) {
     bests: objectOr(parsed.bests, {}),
     earned: listOr(parsed.earned),
     openMic: listOr(parsed.openMic).filter(isObject),
+    lineup: listOr(parsed.lineup).filter(isLineupSong),
   };
   // takes saved before singers were tracked all belong to the one singer
   for (const entry of [...store.takes, ...Object.values(store.bests).filter(isObject)]) {
@@ -125,6 +132,24 @@ export function renameSinger(store, name) {
   }
   store.singers = store.singers.map((entry) => (entry === from ? to : entry));
   store.settings.singer = to;
+  return true;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lineup                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export function inLineup(store, songId) {
+  return store.lineup.some((song) => song.id === songId);
+}
+
+/** Heart a song, or take the heart back. Returns whether it is now in the lineup. */
+export function toggleLineup(store, { id, title, artist, genre, gelId, duration }) {
+  if (inLineup(store, id)) {
+    store.lineup = store.lineup.filter((song) => song.id !== id);
+    return false;
+  }
+  store.lineup.push({ id, title, artist, genre, gelId, duration });
   return true;
 }
 
@@ -285,7 +310,7 @@ export function achievements(store) {
     five: takes.length >= 5,
     a: takes.some((take) => take.grade === 'A' || take.grade === 'S'),
     s: takes.some((take) => take.grade === 'S'),
-    full: songCounts.size >= 6,
+    full: [...songCounts.keys()].filter((id) => !/^(yt-|om)/.test(id)).length >= 6,
     hard: takes.some((take) => take.songId === 'static-hearts' && take.score >= 80),
     tune: takes.some((take) => (take.inTunePct || 0) >= 90),
     encore: [...songCounts.values()].some((count) => count >= 3),
@@ -349,6 +374,7 @@ export function mergeBackup(store, backup) {
   const missing = (ours, theirs) => theirs.filter((entry) => !ours.some((own) => own.id === entry.id));
   const takes = missing(store.takes, backup.takes);
   const imports = missing(store.openMic, backup.openMic);
+  const lineup = missing(store.lineup, backup.lineup);
 
   if (!store.takes.length && !store.openMic.length) { // a fresh room takes the old settings too
     for (const [key, fallback] of Object.entries(DEFAULT_SETTINGS)) {
@@ -357,6 +383,7 @@ export function mergeBackup(store, backup) {
   }
   store.takes = [...store.takes, ...takes].sort((a, b) => a.at - b.at);
   store.openMic = [...store.openMic, ...imports];
+  store.lineup = [...store.lineup, ...lineup];
   for (const [songId, record] of Object.entries(backup.bests)) {
     if (!store.bests[songId] || record.score > store.bests[songId].score) store.bests[songId] = record;
   }
@@ -364,5 +391,5 @@ export function mergeBackup(store, backup) {
   for (const name of backup.singers) addSinger(store, name);
   store.earned = [...new Set([...store.earned, ...backup.earned])];
   trimTakes(store);
-  return { takes: takes.length, imports: imports.length };
+  return { takes: takes.length, imports: imports.length, lineup: lineup.length };
 }

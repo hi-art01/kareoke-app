@@ -5,12 +5,23 @@
 import { SONGS, findSong, formatTime, keyLabelFor, transposeRange } from './songs.js';
 import { GEL_BY_ID } from './songs.js';
 import {
-  bestFor, singerBest, bestLine, latestTake, singersOf, standings, storeStats, achievements, formatDate,
+  bestFor, singerBest, bestLine, latestTake, singersOf, standings, storeStats, achievements, formatDate, inLineup,
 } from './store.js';
 import { drawLane } from './lane.js';
-import { YOUTUBE_SONGS } from './youtube.js';
+import { YOUTUBE_SONGS, recallSong } from './youtube.js';
 
 const SONGBOOK = [...SONGS, ...YOUTUBE_SONGS];
+const LINEUP = 'Lineup';
+
+/** Hearted songs first, then the rest of the book. */
+function songbook(store) {
+  const hearted = store.lineup.map((song) => recallSong(song.id, song)).filter(Boolean);
+  return [...new Set([...hearted, ...SONGBOOK])];
+}
+
+function inCategory(store, song, category) {
+  return category === 'All' || (category === LINEUP ? inLineup(store, song.id) : song.category === category);
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -98,7 +109,7 @@ function gelOf(take) {
 }
 
 export function categories() {
-  return ['All', ...new Set(SONGBOOK.map((song) => song.category))];
+  return ['All', LINEUP, ...new Set(SONGBOOK.map((song) => song.category))];
 }
 
 export function transposeFor(store, songId) {
@@ -110,6 +121,18 @@ export function transposeFor(store, songId) {
 /* -------------------------------------------------------------------------- */
 /* Songbook                                                                    */
 /* -------------------------------------------------------------------------- */
+
+/** The heart that keeps a song in the lineup. */
+export function heartButton(ui, song) {
+  const button = el('button', 'heart');
+  button.type = 'button';
+  button.dataset.heart = song.id;
+  button.setAttribute('aria-label', `Keep ${song.title} in your lineup`);
+  button.setAttribute('aria-pressed', String(inLineup(ui.store, song.id)));
+  button.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 17S2.5 12.6 2.5 7.4A3.9 3.9 0 0 1 10 5.9a3.9 3.9 0 0 1 7.5 1.5C17.5 12.6 10 17 10 17Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span aria-hidden="true">Lineup</span>';
+  button.addEventListener('click', () => ui.handlers.toggleHeart(song));
+  return button;
+}
 
 function songRow(ui, song) {
   const best = singerBest(ui.store, song.id, ui.store.settings.singer);
@@ -145,7 +168,7 @@ function songRow(ui, song) {
   flag.hidden = !selected;
 
   btn.append(swatch, main, bestBox, flag);
-  li.append(btn);
+  li.append(btn, heartButton(ui, song));
   return li;
 }
 
@@ -161,8 +184,9 @@ export function renderSongbook(ui) {
   }
 
   const query = ui.state.query.trim().toLowerCase();
-  const songs = SONGBOOK.filter((song) => {
-    if (ui.state.filter !== 'All' && song.category !== ui.state.filter) return false;
+  const book = songbook(ui.store);
+  const songs = book.filter((song) => {
+    if (!inCategory(ui.store, song, ui.state.filter)) return false;
     if (!query) return true;
     return `${song.title} ${song.artist} ${song.genre} ${song.category} ${song.tagline} ${song.difficulty}`
       .toLowerCase()
@@ -171,10 +195,17 @@ export function renderSongbook(ui) {
 
   const list = $('songList');
   list.replaceChildren();
-  for (const song of songs) list.append(songRow(ui, song));
+  const found = ui.state.found.filter((song) => !songs.includes(song));
+  for (const song of [...songs, ...found]) list.append(songRow(ui, song));
 
-  $('songEmpty').hidden = songs.length > 0;
-  $('songCount').textContent = songs.length === SONGBOOK.length ? `${SONGBOOK.length} tracks` : `${songs.length} of ${SONGBOOK.length}`;
+  $('ytSearch').hidden = !query;
+  $('ytSearch').disabled = ui.state.searching;
+  $('ytSearch').textContent = ui.state.searching ? 'Searching YouTube…' : `Search YouTube for “${ui.state.query.trim()}”`;
+  $('songEmpty').hidden = songs.length + found.length > 0;
+  $('songEmpty').textContent = ui.state.filter === LINEUP && !query
+    ? 'Your lineup is empty. Tap the heart on any song to keep it here.'
+    : 'Nothing in the songbook matches. Search YouTube for it, or pick another filter.';
+  $('songCount').textContent = found.length ? `${songs.length + found.length} found` : songs.length === book.length ? `${book.length} tracks` : `${songs.length} of ${book.length}`;
   syncSongbook(ui);
 }
 
@@ -212,11 +243,12 @@ export function renderStage(ui) {
   $('stageCode').textContent = song.custom
     ? `YouTube · ${song.gel.code} ${song.gel.name}`
     : `Gel ${pad2(SONGS.indexOf(song) + 1)} · ${song.gel.code} ${song.gel.name}`;
-  $('stageBest').textContent = song.custom ? 'Unscored' : bestSummary(store, song);
+  $('stageBest').textContent = bestSummary(store, song);
   $('stageGenre').textContent = song.custom
     ? `${song.genre} · karaoke video`
     : `${song.genre} · ${song.bpm} bpm · ${keyLabelFor(song, transpose)}`;
   $('stageTitle').textContent = song.title;
+  $('stageTitle').classList.toggle('is-long', song.title.length > 24);
   $('stageGhost').textContent = song.custom ? 'YT' : song.gel.code;
   $('stageArtist').textContent = song.artist || 'Open mic';
   $('stageTagline').textContent = song.tagline;
@@ -226,7 +258,7 @@ export function renderStage(ui) {
   $('factNotes').textContent = song.custom ? '—' : String(song.notes.length);
 
   $('keyRead').textContent = song.custom ? '—' : keyLabelFor(song, transpose);
-  $('keyRange').textContent = song.custom ? 'Unscored' : transposeRange(song, transpose);
+  $('keyRange').textContent = song.custom ? 'Set by the video' : transposeRange(song, transpose);
   $('keyDown').disabled = song.custom || transpose <= -6;
   $('keyUp').disabled = song.custom || transpose >= 6;
 
@@ -239,6 +271,7 @@ export function renderStage(ui) {
 
   fillSingers($('singerSelect'), store, store.settings.singer);
 
+  $('stageHeart').replaceChildren(heartButton(ui, song));
   $('startBtn').disabled = false;
   $('listenBtn').disabled = Boolean(song.custom) ? true : false;
   $('listenBtn').title = song.custom
@@ -298,7 +331,7 @@ export function syncStrip(ui) {
   if (selectedSong) {
     $('stripCaption').textContent = `${pad2(SONGS.indexOf(selectedSong) + 1)} / ${pad2(SONGS.length)} · ${selectedSong.gel.code} ${selectedSong.gel.name} · ${selectedSong.title}`;
   } else if (song) {
-    $('stripCaption').textContent = `YouTube · ${song.title} · unscored`;
+    $('stripCaption').textContent = `YouTube · ${song.title}`;
   }
 }
 
@@ -317,7 +350,7 @@ export function renderMiniLane(ui) {
     mini: true,
   });
   if (song.custom) {
-    $('miniLaneCap').textContent = 'Follow the video · unscored';
+    $('miniLaneCap').textContent = 'Your voice lands here';
   } else if (last && Number.isFinite(last.record.score)) {
     $('miniLaneCap').textContent = `Last take · ${last.record.score.toFixed(1)} · ${last.record.grade}`;
   } else {
@@ -398,14 +431,14 @@ export function renderLibrary(ui) {
 
   const grid = $('libGrid');
   grid.replaceChildren();
-  const songs = SONGBOOK.filter((song) => ui.state.libFilter === 'All' || song.category === ui.state.libFilter);
+  const songs = songbook(ui.store).filter((song) => inCategory(ui.store, song, ui.state.libFilter));
   for (const song of songs) {
     const card = el('article', 'lib-card');
     card.style.setProperty('--card-gel', song.gel.hex);
 
     const top = el('div', 'lib-card-top');
     top.append(el('span', 'lib-code', `${song.custom ? 'YouTube' : `Gel ${pad2(SONGS.indexOf(song) + 1)}`} · ${song.gel.code} ${song.gel.name}`));
-    top.append(el('span', 'lib-best', song.custom ? 'Unscored' : bestSummary(ui.store, song)));
+    top.append(el('span', 'lib-best', bestSummary(ui.store, song)));
 
     card.append(top);
     card.append(el('h2', 'lib-title', song.title));
@@ -415,7 +448,7 @@ export function renderLibrary(ui) {
     const facts = el('div', 'lib-facts');
     facts.append(el('span', null, formatTime(song.duration)));
     facts.append(el('span', null, song.custom ? song.genre : `${song.bpm} bpm`));
-    facts.append(el('span', null, song.custom ? 'Video' : song.difficulty));
+    facts.append(el('span', null, song.difficulty));
     if (!song.custom) facts.append(el('span', null, `${song.lineCount} lines`));
     card.append(facts);
 
@@ -430,6 +463,7 @@ export function renderLibrary(ui) {
       listen.addEventListener('click', () => ui.handlers.startSong(song.id, { listen: true }));
       actions.append(listen);
     }
+    actions.append(heartButton(ui, song));
     card.append(actions);
     grid.append(card);
   }
@@ -512,14 +546,20 @@ export function renderProgress(ui) {
 
   const bestList = $('bestList');
   bestList.replaceChildren();
-  for (const song of SONGS) {
+  // then any other song someone has a record on; its take remembers what it was
+  const others = Object.keys(store.bests)
+    .filter((id) => !SONGS.some((song) => song.id === id))
+    .map((id) => takes.find((take) => take.songId === id))
+    .filter(Boolean)
+    .map((take) => ({ id: take.songId, title: take.title, artist: take.artist, gel: gelOf(take) }));
+  for (const song of [...SONGS, ...others]) {
     const best = bestFor(store, song.id);
     const row = el('li', 'best-row');
     const chip = el('span', 'best-chip');
     chip.style.setProperty('--best-gel', song.gel.hex);
     const text = el('div');
     text.append(el('div', 'best-title', song.title));
-    text.append(el('div', 'best-sub', best && singing.size > 1 ? `Held by ${best.singer}` : `${song.genre} · ${song.lineCount} lines`));
+    text.append(el('div', 'best-sub', best && singing.size > 1 ? `Held by ${best.singer}` : song.genre ? `${song.genre} · ${song.lineCount} lines` : song.artist));
     const score = el('span', best ? 'best-score' : 'best-score is-empty', best ? best.score.toFixed(1) : 'not sung');
     const grade = el('span', best ? 'best-grade' : 'best-grade is-empty', best ? best.grade : '—');
     row.append(chip, text, score, grade);

@@ -1,9 +1,9 @@
 /**
  * YouTube karaoke songs. The video plays in YouTube's own embedded player and
  * carries the music and the words; Belter only listens to the singer. There is
- * no melody data to score against, so these run as unscored open-mic takes.
+ * no melody data to score against, so these are graded by FreeScorer.
  */
-import { SONG_BY_ID } from './songs.js';
+import { GELS, SONG_BY_ID, findSong } from './songs.js';
 import { buildCustomSong } from './custom.js';
 
 // [video id, title, artist, genre, gel, seconds]; every upload here allows embedding
@@ -22,16 +22,51 @@ const TRACKS = [
   ['YHqt52v7v0c', 'It’s Five O’Clock Somewhere', 'Alan Jackson & Jimmy Buffett', 'Island', 'tangerine', 228],
 ];
 
-export const YOUTUBE_SONGS = TRACKS.map(([youtube, title, artist, genre, gelId, duration]) => ({
-  ...buildCustomSong({ id: `yt-${youtube}`, youtube, title, artist, gelId, duration, lyrics: [] }),
-  genre,
-  category: 'YouTube',
-  difficulty: 'Unscored',
-  tagline: 'Sing along with the video. Not graded.',
-}));
+/** Make a video a song, known to findSong() like any other. */
+export function youtubeSong({ youtube, genre = 'YouTube', ...rest }) {
+  const song = {
+    ...buildCustomSong({ ...rest, id: `yt-${youtube}`, youtube, lyrics: [] }),
+    genre,
+    category: 'YouTube',
+    difficulty: 'Video',
+    tagline: 'Sing along with the video.',
+  };
+  SONG_BY_ID[song.id] = song;
+  return song;
+}
 
-// so findSong() reaches them like any other song
-for (const song of YOUTUBE_SONGS) SONG_BY_ID[song.id] = song;
+/** The song a take or lineup entry is about, even if a search found it on an earlier visit. */
+export function recallSong(id, details) {
+  const [, youtube] = id.match(/^yt-([\w-]{11})$/) || [];
+  return findSong(id) || (youtube ? youtubeSong({ ...details, youtube }) : null);
+}
+
+export const YOUTUBE_SONGS = TRACKS.map(([youtube, title, artist, genre, gelId, duration]) => (
+  youtubeSong({ youtube, title, artist, genre, gelId, duration })));
+
+/** "Queen - Bohemian Rhapsody (Karaoke Version)" without the packaging. */
+export function tidyTitle(full) {
+  const clean = full
+    .replace(/[([{【][^)\]}】]*(?:karaoke|lyric|instrumental|melody|version|vocals|backing)[^)\]}】]*[)\]}】]/gi, ' ')
+    .replace(/\b(?:karaoke(?: version)?|with lyrics)\b/gi, ' ')
+    .replace(/\p{Extended_Pictographic}|♬|♪/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s\-–—|•:]+|[\s\-–—|•:]+$/g, '');
+  return (clean || full).slice(0, 60);
+}
+
+/** Any karaoke song on YouTube that is allowed to play here. */
+export async function searchSongs(query) {
+  const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+  if (!response.ok) throw new Error('Search failed.');
+  return (await response.json()).map(({ id, title, channel, seconds }, index) => SONG_BY_ID[`yt-${id}`] || youtubeSong({
+    title: tidyTitle(title),
+    artist: channel,
+    youtube: id,
+    gelId: GELS[index % GELS.length].id,
+    duration: seconds,
+  }));
+}
 
 /** The video id in a pasted YouTube link, or null. */
 export function youtubeId(link) {

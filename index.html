@@ -69,16 +69,17 @@
           <label class="search">
             <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m11.8 11.8 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="sr-only">Search the songbook</span>
-            <input type="search" id="songSearch" placeholder="Search title, artist, mood" autocomplete="off" spellcheck="false">
+            <input type="search" id="songSearch" placeholder="Search any song or artist" autocomplete="off" spellcheck="false">
           </label>
           <div class="chips" id="songChips" role="group" aria-label="Filter the songbook by category"></div>
+          <button class="btn-line btn-line-dark" type="button" id="ytSearch" hidden></button>
           <ol class="song-list" id="songList" aria-label="Songs"></ol>
-          <p class="song-empty" id="songEmpty" hidden>No track matches that search. Clear the search or pick another filter.</p>
+          <p class="song-empty" id="songEmpty" hidden>Nothing in the songbook matches. Search YouTube for it, or pick another filter.</p>
           <div class="book-note">
             <span class="mono">House tip</span>
             <p>Once you know the melody, pull the guide down to 0%. The mic hears you, not the guide.</p>
           </div>
-          <footer class="sheet-foot mono">6 scored originals · 12 from YouTube</footer>
+          <footer class="sheet-foot mono">6 originals · any song on YouTube</footer>
         </aside>
 
         <!-- Stage -->
@@ -111,6 +112,7 @@
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.6 12.8 8l-8.3 5.4z" fill="currentColor"/></svg>
                 Listen through
               </button>
+              <span id="stageHeart"></span>
             </div>
           </div>
 
@@ -228,7 +230,7 @@
           <div class="view-head-text">
             <p class="mono view-kicker">The songbook</p>
             <h1 class="view-title">Originals and classics.</h1>
-            <p class="view-lede">Six tracks were written for Belter and score every note you sing. The rest are karaoke videos from YouTube: they need an internet connection, and Belter listens without grading.</p>
+            <p class="view-lede">Six tracks were written for Belter and are scored note by note. The rest are karaoke videos from YouTube, graded on how true and steady your voice is. Search any other song from the Sing page.</p>
           </div>
           <div class="chips chips-dark" id="libChips" role="group" aria-label="Filter songs by category"></div>
         </header>
@@ -238,7 +240,7 @@
           <div class="openmic-text">
             <p class="mono view-kicker">Open mic</p>
             <h2 class="openmic-title">Bring your own song</h2>
-            <p>Paste a link to any karaoke video on YouTube, or import the words and a backing track of your own. Belter puts it on the stage and monitors your voice: presence, steadiness, longest hold and range. Imports stay unscored because there is no reference melody to measure against.</p>
+            <p>Paste a link to any karaoke video on YouTube, or import the words and a backing track of your own. Belter puts it on the stage and grades how true and steady your notes are and how much you sing. It has no melody to compare with, so it cannot check the tune itself.</p>
             <button class="btn-paper" type="button" id="importBtn">Add a song</button>
           </div>
           <ul class="openmic-list" id="openMicList" aria-live="polite"></ul>
@@ -381,6 +383,7 @@
           </div>
         </div>
         <div class="result-actions">
+          <span id="resultHeart"></span>
           <button class="btn-line btn-line-dark" type="button" id="againBtn">Sing it again</button>
           <button class="btn-ink" type="button" id="deskBtn">Back to the desk</button>
         </div>
@@ -416,7 +419,7 @@
           <p class="mono lane-legend-text"><span><i class="lg lg-gel"></i>Expected melody</span><span><i class="lg lg-voice"></i>You, off pitch</span><span><i class="lg lg-hit"></i>You, in tune</span></p>
         </section>
         <section class="result-signals-wrap" aria-label="Weighted signals">
-          <h2 class="mono sub">Four weighted signals</h2>
+          <h2 class="mono sub">Weighted signals</h2>
           <ul class="result-signals" id="resultSignals"></ul>
         </section>
       </div>
@@ -497,7 +500,7 @@
 
       <div class="field">
         <span class="mono field-label">Your data</span>
-        <p class="field-help">Takes, bests, settings and imported lyrics live in this browser's local storage. A backup file holds all of it except imported audio, and restoring one adds to what is here. Reset erases everything, imported tracks included.</p>
+        <p class="field-help">Takes, bests, your lineup, settings and imported lyrics live in this browser's local storage. A backup file holds all of it except imported audio, and restoring one adds to what is here. Reset erases everything, imported tracks included.</p>
         <div class="field-actions">
           <button class="btn-line btn-line-paper btn-small" type="button" id="exportBtn2">Export backup</button>
           <button class="btn-line btn-line-paper btn-small" type="button" id="restoreBtn">Restore backup</button>
@@ -548,7 +551,7 @@
           <span class="mono field-label">Track length <output id="importLenOut">3:00</output></span>
           <input type="range" id="importLen" min="45" max="360" step="15" value="180">
         </label>
-        <p class="field-help">Paste timed lyrics (LRC) and every line lands on its timestamp; plain lines are spread evenly across the track. Imports stay unscored because there is no reference melody. Everything is kept in this browser.</p>
+        <p class="field-help">Paste timed lyrics (LRC) and every line lands on its timestamp; plain lines are spread evenly across the track. Everything is kept in this browser.</p>
         <p class="import-error" id="importError" role="alert" hidden></p>
       </div>
       <footer class="import-foot">

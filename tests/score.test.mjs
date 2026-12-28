@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   Scorer,
-  VocalMonitor,
+  FreeScorer,
   gradeFor,
   midiToFreq,
   freqToMidi,
@@ -16,10 +16,12 @@ import { renderDemoTake, makeDemoPlan, demoPitchAt } from '../js/lane.js';
 import {
   emptyStore, addTake, removeTake, creditTake, bestFor, singerBest, bestLine, storeStats, standings, achievements,
   latestTake, nextTakeNumber, addSinger, renameSinger, singersOf, exportBackup, readBackup, mergeBackup, MAX_TAKES,
+  toggleLineup, inLineup,
 } from '../js/store.js';
 import { Mic, scheduleTake } from '../js/audio.js';
 import { isTimedLyrics, parseLrc, buildCustomSong } from '../js/custom.js';
-import { YOUTUBE_SONGS, youtubeId } from '../js/youtube.js';
+import { YOUTUBE_SONGS, youtubeId, tidyTitle, recallSong } from '../js/youtube.js';
+import { readResults } from '../youtube-search.mjs';
 
 const song = findSong('midnight-radio');
 
@@ -253,49 +255,46 @@ test('key labels and transpose ranges', () => {
 /* Vocal monitor                                                               */
 /* -------------------------------------------------------------------------- */
 
-test('vocal monitor measures presence, hold and range', () => {
-  const monitor = new VocalMonitor();
+/** Sing notes with no melody behind them, each `off` cents from true. */
+function singFree(offs, { rest = 0.6, wobble = 0 } = {}) {
+  const scorer = new FreeScorer();
   const dt = 1 / 60;
-  for (let i = 0; i < 240; i += 1) monitor.addFrame(null, dt, true);
-  for (let i = 0; i < 180; i += 1) {
-    monitor.addFrame({ freq: midiToFreq(60), midi: 60, clarity: 0.95, rms: 0.08 }, dt, true);
-  }
-  for (let i = 0; i < 120; i += 1) {
-    monitor.addFrame({ freq: midiToFreq(64), midi: 64, clarity: 0.95, rms: 0.08 }, dt, true);
-  }
-  const live = monitor.getLive();
-  assert.ok(live.presence > 40 && live.presence < 65);
-  assert.ok(live.stability > 60);
-  const result = monitor.finalize();
-  assert.equal(result.scored, false);
-  assert.ok(result.longestHold > 2);
-  assert.ok(result.rangeSemitones >= 4);
-  assert.ok(result.sungSeconds > 4);
+  offs.forEach((off, index) => {
+    for (let i = 0; i < 30; i += 1) {
+      const midi = 57 + (index % 5) * 2 + off / 100 + (i % 2 ? wobble : -wobble) / 100;
+      scorer.addFrame(0, { freq: midiToFreq(midi), midi, clarity: 0.95, rms: 0.08 }, dt);
+    }
+    for (let t = 0; t < rest; t += dt) scorer.addFrame(0, null, dt);
+  });
+  return scorer.finalize();
+}
+
+test('a voice with no melody behind it still earns a fair grade', () => {
+  const spread = (size) => Array.from({ length: 200 }, (_, i) => size * Math.sin(i * 2.4));
+  const trained = singFree(spread(10));
+  const decent = singFree(spread(30));
+  const random = singFree(Array.from({ length: 200 }, (_, i) => (i * 37) % 100 - 50));
+  assert.equal(trained.grade, 'S');
+  assert.ok(decent.score < trained.score && decent.score > random.score, `${trained.score} > ${decent.score} > ${random.score}`);
+  assert.equal(random.grade, 'D');
+  assert.equal(trained.totalNotes, 200);
+  assert.ok(singFree(spread(10), { wobble: 50 }).metrics.control < 40, 'a wobbly voice loses control');
+  assert.ok(singFree(spread(10), { rest: 5 }).metrics.presence < 30, 'singing little loses presence');
+  assert.equal(new FreeScorer().finalize().score, 0);
 });
 
-test('vocal monitor breaks a hold on leaps in either direction', () => {
-  for (const [first, second] of [[60, 67], [67, 60]]) {
-    const monitor = new VocalMonitor();
-    for (const midi of [first, second]) {
-      for (let i = 0; i < 60; i += 1) {
-        monitor.addFrame({ freq: midiToFreq(midi), midi, clarity: 0.95, rms: 0.08 }, 1 / 60, true);
-      }
-    }
-    assert.equal(monitor.finalize().longestHold, 1, `${first} to ${second}`);
-  }
-});
+test('YouTube results and titles are read into songs', () => {
+  const video = (videoId, length, title = 'T') => ({ videoRenderer: { videoId, title: { runs: [{ text: title }] }, ownerText: { runs: [{ text: 'Ch' }] }, lengthText: length && { simpleText: length } } });
+  const page = (items) => `<script>var ytInitialData = ${JSON.stringify({ a: [{ b: items }] })};</script>`;
+  assert.deepEqual(readResults(page([video('aaaaaaaaaaa', '5:36', 'Piano Man'), video('bbbbbbbbbbb', null), video('ccccccccccc', '1:02:00'), video('bad', '1:00')])),
+    [{ id: 'aaaaaaaaaaa', title: 'Piano Man', channel: 'Ch', seconds: 336 }]);
+  assert.deepEqual(readResults(page([])), []);
+  assert.throws(() => readResults('<html>something else</html>'));
 
-test('vocal monitor steadiness covers the whole take, not its last second', () => {
-  const monitor = new VocalMonitor();
-  const sing = (seconds, wobble) => {
-    for (let i = 0; i < seconds * 60; i += 1) {
-      const midi = 60 + (i % 2 ? wobble : -wobble);
-      monitor.addFrame({ freq: midiToFreq(midi), midi, clarity: 0.95, rms: 0.08 }, 1 / 60, true);
-    }
-  };
-  sing(10, 0.55);
-  sing(1.5, 0);
-  assert.ok(monitor.finalize().stabilityPct < 85);
+  assert.equal(tidyTitle('Queen - Bohemian Rhapsody (Karaoke Version)'), 'Queen - Bohemian Rhapsody');
+  assert.equal(tidyTitle('Love Story - Taylor Swift Karaoke【With Guide Melody】'), 'Love Story - Taylor Swift');
+  assert.equal(tidyTitle('Hello (Radio Edit) 🎤 KARAOKE'), 'Hello (Radio Edit)');
+  assert.equal(tidyTitle('Karaoke'), 'Karaoke');
 });
 
 /* -------------------------------------------------------------------------- */
@@ -428,6 +427,27 @@ test('YouTube links give up their video id, and nothing else does', () => {
     assert.equal(findSong(song.id), song);
     assert.match(song.youtube, /^[\w-]{11}$/);
   }
+});
+
+test('a hearted song stays in the lineup, survives a backup and can be sung again', async () => {
+  const store = emptyStore();
+  const found = { id: 'yt-zzzzzzzzzzz', title: 'Found', artist: 'Ch', genre: 'YouTube', gelId: 'sky', duration: 200, lines: [] };
+  assert.equal(toggleLineup(store, found), true);
+  assert.equal(inLineup(store, found.id), true);
+
+  const text = await exportBackup(store).text();
+  const other = emptyStore();
+  assert.equal(mergeBackup(other, readBackup(text)).lineup, 1);
+  assert.equal(mergeBackup(other, readBackup(text)).lineup, 0);
+
+  assert.equal(findSong(found.id), null, 'a new visit has not searched for it');
+  const song = recallSong(found.id, other.lineup[0]);
+  assert.deepEqual([song.id, song.youtube, song.title, song.duration], [found.id, 'zzzzzzzzzzz', 'Found', 200]);
+  assert.equal(recallSong('omgone', {}), null);
+
+  assert.equal(toggleLineup(store, found), false);
+  assert.deepEqual(store.lineup, []);
+  assert.deepEqual(readBackup('{"store":{"takes":[],"lineup":[{"id":"x"},null]}}').lineup, []);
 });
 
 test('take numbers keep counting after the ledger is trimmed', () => {
@@ -586,11 +606,11 @@ test('a backup restores into an empty room and merges into a busy one', async ()
   const text = await exportBackup(old).text();
 
   const empty = emptyStore();
-  assert.deepEqual(mergeBackup(empty, readBackup(text)), { takes: 1, imports: 1 });
+  assert.deepEqual(mergeBackup(empty, readBackup(text)), { takes: 1, imports: 1, lineup: 0 });
   assert.equal(empty.settings.singer, 'Ana');
   assert.equal(empty.settings.guide, 0.1);
   assert.equal(bestFor(empty, 'midnight-radio').score, 88);
-  assert.deepEqual(mergeBackup(empty, readBackup(text)), { takes: 0, imports: 0 }, 'restoring twice adds nothing');
+  assert.deepEqual(mergeBackup(empty, readBackup(text)), { takes: 0, imports: 0, lineup: 0 }, 'restoring twice adds nothing');
 
   const busy = emptyStore();
   busy.settings.singer = 'ana';

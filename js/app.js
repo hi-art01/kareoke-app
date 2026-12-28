@@ -12,7 +12,7 @@ import {
   getLineAtTime,
   sectionAtTime,
 } from './songs.js';
-import { Scorer, VocalMonitor } from './pitch.js';
+import { Scorer, FreeScorer, FREE_TUNE_CENTS } from './pitch.js';
 import { Rig, Mic, TakeRecorder, scheduleTake } from './audio.js';
 import {
   loadStore,
@@ -23,6 +23,7 @@ import {
   addTake,
   removeTake,
   creditTake,
+  toggleLineup,
   singerBest,
   latestTake,
   nextTakeNumber,
@@ -39,7 +40,7 @@ import {
   deleteTrack,
   clearTracks,
 } from './custom.js';
-import { youtubeId, openVideo, isPlaying } from './youtube.js';
+import { youtubeId, recallSong, searchSongs, openVideo, isPlaying } from './youtube.js';
 import { showResult, hideResult, redrawResultLane } from './result.js';
 import { drawLane, makeDemoPlan, demoPitchAt, renderDemoTake, noteIndexAt, noteName } from './lane.js';
 import {
@@ -57,6 +58,7 @@ import {
   confirmTap,
   fillSingers,
   bindSingerPicker,
+  heartButton,
 } from './desk.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +70,9 @@ const state = {
   queueId: findSong(params.get('song') || '') ? params.get('song') : SONGS[0].id,
   filter: 'All',
   query: '',
+  /** Songs the last YouTube search turned up for this query. */
+  found: [],
+  searching: false,
   libFilter: 'All',
   lastTake: null,
   /** The take printed on the open scorecard: { record, trace }. */
@@ -207,6 +212,34 @@ function selectSong(id) {
   syncSongbook(ui);
   syncStrip(ui);
   renderMiniLane(ui);
+}
+
+async function searchYoutube() {
+  const query = state.query.trim();
+  if (!query || state.searching) return;
+  state.searching = true;
+  renderSongbook(ui);
+  try {
+    const found = await searchSongs(query);
+    if (state.query.trim() === query) state.found = found;
+    if (!found.length) toast('YouTube has no karaoke for that which can play here. Try other words.');
+  } catch {
+    toast('YouTube search did not answer. Check the connection and try again.', 'warn');
+  }
+  state.searching = false;
+  renderSongbook(ui);
+  // the found songs sit under any of our own that match
+  const first = state.found.find((song) => document.querySelector(`.song-row[data-id="${song.id}"]`));
+  if (first) document.querySelector(`.song-row[data-id="${first.id}"]`).scrollIntoView({ block: 'nearest' });
+}
+
+/** Rows stay where they are until the next redraw, so a slip is one tap to undo. */
+function toggleHeart(song) {
+  const kept = toggleLineup(store, song);
+  for (const button of document.querySelectorAll('[data-heart]')) {
+    if (button.dataset.heart === song.id) button.setAttribute('aria-pressed', String(kept));
+  }
+  if (saveOrWarn()) toast(kept ? 'Kept in your lineup.' : 'Taken out of your lineup.');
 }
 
 function startSong(id, options = {}) {
@@ -397,17 +430,17 @@ function setPerformChrome(song, mode, useDemo) {
   $('performMode').textContent = mode === 'listen'
     ? 'Listen-through · no score'
     : mode === 'open'
-      ? 'Open mic · unscored monitor'
+      ? `Graded on your voice · ${store.settings.singer}`
       : useDemo
         ? 'Scored take · synthetic demo singer'
         : `Scored take · ${store.settings.singer}`;
   $('performDur').textContent = formatTime(song.duration);
   $('performTime').textContent = '0:00';
   $('performSection').textContent = 'Intro';
-  $('performMetrics').hidden = mode !== 'sing';
+  $('performMetrics').hidden = mode === 'listen';
   $('performVideo').hidden = !song.youtube;
   $('lyrics').hidden = Boolean(song.youtube);
-  $('liveLabel').textContent = mode === 'sing' ? 'Live score' : mode === 'open' ? 'Presence' : 'Listening';
+  $('liveLabel').textContent = mode === 'listen' ? 'Listening' : 'Live score';
 
   const legend = $('performLegend');
   if (legend) {
@@ -421,7 +454,7 @@ function setPerformChrome(song, mode, useDemo) {
     const items = mode === 'sing'
       ? [['lg-gel', 'Expected note'], ['lg-voice', 'Your voice'], ['lg-window', '45 cents in tune']]
       : mode === 'open'
-        ? [['lg-voice', 'Your voice'], ['lg-window', '45 cents in tune']]
+        ? [['lg-voice', 'Your voice'], ['lg-gel', 'In tune']]
         : [['lg-gel', 'Guide melody']];
     legend.replaceChildren(...items.map(([cls, label]) => legendItem(cls, label)));
   }
@@ -430,11 +463,11 @@ function setPerformChrome(song, mode, useDemo) {
     mode === 'sing'
       ? 'Live pitch lane: expected melody in gel, your voice in white'
       : mode === 'open'
-        ? 'Live pitch lane of your voice, unscored against any melody'
+        ? 'Live pitch lane of your voice, with in-tune notes in gel'
         : 'Listen-through pitch lane showing the guide melody',
   );
-  $('liveScore').textContent = mode === 'sing' ? '0.0' : '—';
-  $('liveSub').textContent = mode === 'sing' ? 'Start on the first line' : mode === 'open' ? 'Unscored monitor' : 'Follow the guide';
+  $('liveScore').textContent = mode === 'listen' ? '—' : '0.0';
+  $('liveSub').textContent = mode === 'sing' ? 'Start on the first line' : mode === 'open' ? 'Sing along' : 'Follow the guide';
   $('livePitch').textContent = '0';
   $('liveTiming').textContent = '0';
   $('liveControl').textContent = '0';
@@ -518,7 +551,11 @@ async function loadImportSong(item) {
 /** The video stands in for the band: it takes the same music level and stop. */
 async function startVideo(song) {
   const video = await openVideo($('performVideo'), song.youtube, {
-    onEnd: () => { if (state.take?.video) finishTake({ natural: true }); },
+    onEnd: () => {
+      const session = state.take;
+      // dragging the video to its end is not singing the whole song
+      if (session?.video) finishTake({ natural: session.scorer.totalTime > session.song.duration * 0.8 });
+    },
     onError: async () => {
       if (!state.take?.video) return;
       await finishTake();
@@ -606,8 +643,7 @@ async function beginTake(options) {
     from: 0,
     t: -1,
     phase: 'countin',
-    scorer: mode === 'sing' ? new Scorer(song.notes, { transpose, lineCount: song.lineCount }) : null,
-    monitor: mode === 'open' ? new VocalMonitor() : null,
+    scorer: mode === 'sing' ? new Scorer(song.notes, { transpose, lineCount: song.lineCount }) : mode === 'open' ? new FreeScorer() : null,
     trace: [],
     plan: mode === 'sing' && useDemo ? makeDemoPlan(song.notes, SONGS.indexOf(song) + 3) : null,
     lastT: 0,
@@ -663,6 +699,7 @@ function syncClock(session) {
 
 function inTuneFor(session, t, pitch) {
   if (!pitch || !Number.isFinite(pitch.midi)) return false;
+  if (session.mode === 'open') return Math.abs(pitch.midi - Math.round(pitch.midi)) * 100 <= FREE_TUNE_CENTS;
   const index = noteIndexAt(session.song.notes, t);
   if (index < 0) return false;
   return Math.abs(pitch.midi - (session.song.notes[index].midi + session.transpose)) <= 0.45;
@@ -721,7 +758,6 @@ function tickTake() {
   const sungAt = session.useDemo ? t : t - store.settings.micDelay;
   const dt = Math.min(0.2, Math.max(0.004, t - session.lastT));
   if (session.scorer) session.scorer.addFrame(sungAt, pitch, dt);
-  if (session.monitor) session.monitor.addFrame(pitch, dt, true);
   session.lastT = t;
 
   session.lastFrame += 1;
@@ -752,19 +788,14 @@ function tickTake() {
 }
 
 function updateLiveScore(session) {
-  if (session.mode === 'sing' && session.scorer) {
-    const live = session.scorer.getLive();
-    $('liveScore').textContent = live.score.toFixed(1);
-    $('livePitch').textContent = String(Math.round(live.metrics.pitch));
-    $('liveTiming').textContent = String(Math.round(live.metrics.timing));
-    $('liveControl').textContent = String(Math.round(live.metrics.control));
-    $('liveStreak').textContent = `${live.streak.toFixed(1)}s`;
-    $('liveSub').textContent = live.started === 0 ? 'Start on the first line' : `${live.perfect} notes clean`;
-  } else if (session.mode === 'open' && session.monitor) {
-    const live = session.monitor.getLive();
-    $('liveScore').textContent = String(live.presence);
-    $('liveSub').textContent = `% · steadiness ${live.stability}%`;
-  }
+  if (!session.scorer) return;
+  const live = session.scorer.getLive();
+  $('liveScore').textContent = live.score.toFixed(1);
+  $('livePitch').textContent = String(Math.round(live.metrics.pitch));
+  $('liveTiming').textContent = Number.isFinite(live.metrics.timing) ? String(Math.round(live.metrics.timing)) : '—';
+  $('liveControl').textContent = String(Math.round(live.metrics.control));
+  $('liveStreak').textContent = `${live.streak.toFixed(1)}s`;
+  if (live.started) $('liveSub').textContent = `${live.perfect} notes clean`;
 }
 
 function drawPerformLane(session, t) {
@@ -956,8 +987,7 @@ async function finishTake({ natural = false } = {}) {
   const mode = session.mode;
 
   let result = { listened: true };
-  if (mode === 'sing') result = session.scorer.finalize({ partial: !natural });
-  else if (mode === 'open') result = session.monitor.finalize();
+  if (mode !== 'listen') result = session.scorer.finalize({ partial: !natural });
   if (mode !== 'listen') closeMic();
 
   const trace = session.trace;
@@ -1000,8 +1030,7 @@ async function finishTake({ natural = false } = {}) {
 }
 
 function recordTake({ song, result, mode, transpose, demo }) {
-  const scored = mode === 'sing';
-  const open = mode === 'open';
+  const scored = mode !== 'listen';
   const lines = scored && Array.isArray(result.lines) ? result.lines : null;
   return {
     id: `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
@@ -1013,8 +1042,8 @@ function recordTake({ song, result, mode, transpose, demo }) {
     gelId: song.gelId || (song.gel && song.gel.id) || 'rose',
     at: Date.now(),
     transpose,
-    keyLabel: song.custom ? 'open mic' : keyLabelFor(song, transpose),
-    kind: scored ? 'scored' : open ? 'open' : 'listen',
+    keyLabel: song.youtube ? 'YouTube' : song.custom ? 'open mic' : keyLabelFor(song, transpose),
+    kind: scored ? 'scored' : 'listen',
     demo: Boolean(demo),
     partial: Boolean(result.partial),
     duration: song.duration,
@@ -1038,15 +1067,7 @@ function recordTake({ song, result, mode, transpose, demo }) {
     totalNotes: scored ? result.totalNotes : null,
     bestStreak: scored ? result.bestStreak : null,
     inTunePct: scored ? result.inTunePct : null,
-    sungSeconds: scored || open ? result.sungSeconds : null,
-    monitor: open
-      ? {
-        presence: result.presencePct,
-        stability: result.stabilityPct,
-        hold: result.longestHold,
-        range: result.rangeSemitones,
-      }
-      : null,
+    sungSeconds: scored ? result.sungSeconds : null,
   };
 }
 
@@ -1078,6 +1099,8 @@ function presentResult(record, trace = null) {
   const kept = store.takes.some((take) => take.id === record.id);
   $('resultSingerField').hidden = !kept;
   $('deleteTakeBtn').hidden = !kept;
+  const song = recallSong(record.songId, record); // imports are kept already
+  $('resultHeart').replaceChildren(...(song ? [heartButton(ui, song)] : []));
   fillSingers($('resultSinger'), store, record.singer);
   disarmDelete();
   $('deskBtn').textContent = state.view === 'progress' ? 'Back to progress' : 'Back to the desk';
@@ -1131,13 +1154,13 @@ function dismissResult() {
 
 /** Sing whatever a scorecard or ledger row shows again, import included. */
 function repeatTake(take) {
-  if (take.kind === 'open' && !findSong(take.songId)) {
-    if (store.openMic.some((entry) => entry.id === take.songId)) {
-      startImport(take.songId);
-      return;
-    }
+  if (store.openMic.some((entry) => entry.id === take.songId)) {
+    startImport(take.songId);
+    return;
+  }
+  if (!recallSong(take.songId, take)) {
     setView('songs');
-    toast('That open mic lyric is no longer in the library.');
+    toast('That song is no longer in the library.');
     return;
   }
   selectSong(take.songId);
@@ -1286,9 +1309,10 @@ async function restoreBackup() {
   if (!saveOrWarn()) return;
   const parts = [
     added.takes && `${added.takes} ${added.takes === 1 ? 'take' : 'takes'}`,
+    added.lineup && `${added.lineup} lineup ${added.lineup === 1 ? 'song' : 'songs'}`,
     added.imports && `${added.imports} ${added.imports === 1 ? 'import' : 'imports'}`,
   ].filter(Boolean);
-  toast(parts.length ? `Restored ${parts.join(' and ')}.` : 'Nothing new in that backup.');
+  toast(parts.length ? `Restored ${parts.join(', ')}.` : 'Nothing new in that backup.');
 }
 
 function renameCurrentSinger() {
@@ -1488,7 +1512,6 @@ function demoStage(at) {
     t: at,
     phase: 'paused',
     scorer: new Scorer(song.notes, { transpose, lineCount: song.lineCount }),
-    monitor: null,
     trace: [],
     plan: makeDemoPlan(song.notes, SONGS.indexOf(song) + 3),
     lastT: 0,
@@ -1530,6 +1553,7 @@ function demoStage(at) {
 /* -------------------------------------------------------------------------- */
 
 ui.handlers = {
+  toggleHeart,
   selectSong,
   startSong,
   startImport,
@@ -1561,8 +1585,13 @@ function bindEvents() {
 
   $('songSearch').addEventListener('input', (event) => {
     state.query = event.target.value;
+    state.found = [];
     renderSongbook(ui);
   });
+  $('songSearch').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') searchYoutube();
+  });
+  $('ytSearch').addEventListener('click', searchYoutube);
 
   $('startBtn').addEventListener('click', () => startTake());
   $('listenBtn').addEventListener('click', () => startTake({ listen: true }));
